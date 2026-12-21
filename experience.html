@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experience – Star of Vydrica</title>
+<meta name="claude:search" content="Guide to the area around the Vydrica riverside apartment in Bratislava: castle, Old Town, Danube promenade, bridge, galleries, parks and day trips, each with approximate walking time. Large type, rounded photos and scroll animations in navy and yellow.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<style>
+.xhero{padding:150px var(--pad) 60px;text-align:center;position:relative;overflow:hidden}
+.xhero h1{font-size:clamp(48px,10vw,160px);margin:0;line-height:.92;display:flex;flex-wrap:wrap;justify-content:center;gap:0 .2em}
+.xhero h1 b{display:inline;font-weight:800;text-transform:uppercase;color:var(--navy);letter-spacing:-.04em}
+.xhero p{max-width:620px;margin:20px auto 0;color:var(--muted);font-size:19px}
+.xban{height:clamp(320px,55vw,640px)}
+.ticker{overflow:hidden;padding-block:28px;border-block:1px solid var(--line);margin-block:clamp(56px,8vw,100px)}
+.ticker .in{display:flex;gap:40px;white-space:nowrap;width:max-content;animation:tick 40s linear infinite}
+.ticker span{font-size:clamp(28px,4vw,56px);font-weight:800;text-transform:uppercase;color:var(--navy);display:flex;align-items:center;gap:40px;letter-spacing:-.02em}
+.ticker span::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--gold)}
+@keyframes tick{to{transform:translateX(-50%)}}
+.cat{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2fr);gap:clamp(24px,5vw,80px);padding-block:clamp(40px,6vw,72px);border-top:1px solid var(--line)}
+.cat:first-of-type{border-top:0}
+.cat .side{position:sticky;top:110px;align-self:start}
+.cat .side p{color:var(--muted)}
+.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pl{padding:24px;border-radius:var(--r-md);background:var(--paper);display:flex;flex-direction:column;gap:10px;transition:background .35s var(--ease),color .35s,transform .5s var(--ease)}
+.pl:hover{background:var(--navy);color:#fff;transform:translateY(-4px)}
+.pl:hover h3,.pl:hover .ic{color:#fff}.pl:hover p{color:rgba(255,255,255,.75)}
+.pl .top{display:flex;justify-content:space-between;align-items:center}
+.pl .ic{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--navy)}
+.pl:hover .ic{background:rgba(255,255,255,.12)}
+.pl .t{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--gold);color:var(--deep);display:flex;gap:6px;align-items:center}
+.pl .t .lucide{width:14px;height:14px}
+.pl h3{margin:6px 0 0;font-size:21px;color:var(--navy)}
+.pl p{margin:0;color:var(--muted);font-size:15px}
+@media(max-width:860px){.cat{grid-template-columns:1fr}.cat .side{position:static}.places{grid-template-columns:1fr}}
+.cta{background:var(--gold);border-radius:var(--r-xl);padding:clamp(36px,6vw,80px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px;margin-bottom:clamp(64px,8vw,120px)}
+.cta .h,.cta .h b{color:var(--deep)}
+</style>
+<main>
+<section class="xhero">
+  <h1><b data-split="chars" data-now data-i18n="x.t1">Experience.</b><span class="brace" data-split="chars" data-now>{bratislava}</span></h1>
+  <p data-i18n="x.lead" data-reveal=".8" data-now></p>
+</section>
+<section class="wrap"><div class="ph xban" data-clip><img src="assets/img/exterior.svg" alt="Vydrica quarter by the Danube under the castle (illustration)" data-parallax style="height:116%"></div><p class="note" style="margin:10px 4px 0" data-i18n="sample"></p></section>
+
+<div class="ticker" aria-hidden="true"><div class="in" id="tick"></div></div>
+
+<section class="wrap" id="cats"></section>
+
+<section class="wrap" style="margin-top:clamp(40px,6vw,80px)">
+  <div class="cta" data-reveal>
+    <h2 class="h l"><span data-i18n="x.ctaA">Your base</span> <b data-i18n="x.ctaB">by the Danube</b></h2>
+    <a class="btn navy" href="book.html" style="min-height:60px;padding:0 32px" data-cursor="Book"><i data-lucide="calendar-days"></i><span class="roll roll-t" data-i18n="nav.book"><span data-t="Book now">Book now</span></span></a>
+  </div>
+</section>
+</main>
+<footer data-ftr></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.28/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.84.0/dist/umd/lucide.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+{
+  Object.assign(VY.i18n.en, { 'x.lead': 'Vydrica sits where the castle hill meets the Danube. Almost everything worth seeing in Bratislava is a walk away – here is where to start. Walking times are approximate.', 'x.ctaA': 'Your base', 'x.ctaB': 'by the Danube', 'x.walk': 'min walk', 'x.drive': 'min by car' });
+  Object.assign(VY.i18n.sk, { 'x.lead': 'Vydrica leží tam, kde sa hradný kopec stretáva s Dunajom. Takmer všetko, čo v Bratislave stojí za to, máte na dosah pešo – tu je, kde začať. Časy chôdze sú orientačné.', 'x.ctaA': 'Vaša základňa', 'x.ctaB': 'pri Dunaji', 'x.walk': 'min pešo', 'x.drive': 'min autom' });
+  // [icon, minutes, mode, en title, en text, sk title, sk text]
+  const CATS = [
+    { en: ['On foot', 'History', 'The castle, the cathedral and the Old Town lanes start right above the apartment.'], sk: ['Pešo', 'História', 'Hrad, katedrála aj uličky Starého Mesta začínajú hneď nad apartmánom.'], items: [
+      ['castle', 5, 'w', 'Bratislava Castle', 'Gardens, city views and the Slovak National Museum exhibitions.', 'Bratislavský hrad', 'Záhrady, výhľady na mesto a expozície Slovenského národného múzea.'],
+      ['church', 5, 'w', "St. Martin's Cathedral", 'Coronation church of Hungarian kings, at the edge of the Old Town.', 'Dóm sv. Martina', 'Korunovačný chrám uhorských kráľov na okraji Starého Mesta.'],
+      ['landmark', 10, 'w', 'Main Square', 'Cafés, the Old Town Hall and the evening buzz of the centre.', 'Hlavné námestie', 'Kaviarne, Stará radnica a večerný ruch centra.'],
+      ['palette', 10, 'w', 'Slovak National Gallery', 'Modern and old masters in the renovated riverside building.', 'Slovenská národná galéria', 'Staré aj moderné umenie v zrekonštruovanej budove na nábreží.']] },
+    { en: ['By the river', 'Danube', 'Morning runs, sunset walks and the city from above.'], sk: ['Pri rieke', 'Dunaj', 'Ranný beh, prechádzky pri západe slnka a mesto z výšky.'], items: [
+      ['waves', 2, 'w', 'Riverside promenade', 'Walk or cycle along the embankment in both directions.', 'Promenáda na nábreží', 'Prechádzka alebo bicykel po nábreží oboma smermi.'],
+      ['telescope', 5, 'w', 'Most SNP & UFO', 'The bridge with the saucer – an observation deck and restaurant on top.', 'Most SNP a UFO', 'Most s „tanierom“ – vyhliadka a reštaurácia na vrchole.'],
+      ['trees', 15, 'w', 'Sad Janka Kráľa', 'One of the oldest public parks in Central Europe, across the bridge.', 'Sad Janka Kráľa', 'Jeden z najstarších verejných parkov v strednej Európe, hneď za mostom.'],
+      ['shopping-bag', 25, 'w', 'Eurovea riverfront', 'Shops, restaurants and a long riverside terrace.', 'Eurovea', 'Obchody, reštaurácie a dlhá terasa pri rieke.']] },
+    { en: ['Food & drink', 'Taste', 'We will add our own favourite places here.'], sk: ['Jedlo a pitie', 'Chute', 'Sem doplníme naše obľúbené miesta.'], items: [
+      ['coffee', 8, 'w', 'Specialty coffee', 'Small roasters and cafés in the Old Town.', 'Výberová káva', 'Malé pražiarne a kaviarne v Starom Meste.'],
+      ['wine', 10, 'w', 'Slovak wine', 'Wine bars pouring from the Small Carpathians region.', 'Slovenské víno', 'Vinárne s vínami z Malých Karpát.'],
+      ['utensils', 10, 'w', 'Local cuisine', 'Bryndzové halušky and modern Slovak kitchen.', 'Miestna kuchyňa', 'Bryndzové halušky aj moderná slovenská kuchyňa.'],
+      ['croissant', 5, 'w', 'Breakfast & bakeries', 'Fresh pastry for a slow morning on the loggia.', 'Raňajky a pekárne', 'Čerstvé pečivo na pomalé ráno na lodžii.']] },
+    { en: ['Day trips', 'Further', 'Easy half-day and full-day trips from the apartment.'], sk: ['Výlety', 'Ďalej', 'Ľahké poldenné aj celodenné výlety z apartmánu.'], items: [
+      ['mountain', 20, 'd', 'Devín Castle', 'Ruins above the confluence of the Danube and Morava.', 'Hrad Devín', 'Zrúcanina nad sútokom Dunaja a Moravy.'],
+      ['frame', 30, 'd', 'Danubiana Art Museum', 'Modern art on a peninsula in the middle of the river.', 'Danubiana', 'Moderné umenie na polostrove uprostred rieky.'],
+      ['grape', 30, 'd', 'Small Carpathians wine route', 'Wine villages, cellars and vineyard walks.', 'Malokarpatská vínna cesta', 'Vinárske obce, pivnice a prechádzky vinohradmi.'],
+      ['train-front', 60, 'd', 'Vienna', 'About an hour away by train, bus or car.', 'Viedeň', 'Približne hodinu vlakom, autobusom alebo autom.']] }
+  ];
+  function render() {
+    const sk = VY.lang() === 'sk';
+    document.getElementById('cats').innerHTML = CATS.map((c, i) => { const L = sk ? c.sk : c.en; return `<div class="cat"><div class="side"><span class="eyebrow"><span class="dot"></span>0${i + 1} · ${VY.esc(L[1])}</span><h2 class="h l" style="margin-top:12px"><b>${VY.esc(L[0])}</b></h2><p>${VY.esc(L[2])}</p></div><div class="places" data-stagger>${c.items.map(it => `<article class="pl"><div class="top"><span class="ic"><i data-lucide="${it[0]}"></i></span><span class="t"><i data-lucide="${it[2] === 'w' ? 'footprints' : 'car'}"></i>~${it[1]} ${VY.t(it[2] === 'w' ? 'x.walk' : 'x.drive')}</span></div><h3>${VY.esc(sk ? it[5] : it[3])}</h3><p>${VY.esc(sk ? it[6] : it[4])}</p></article>`).join('')}</div></div>`; }).join('');
+    const words = sk ? ['Hrad', 'Dunaj', 'Staré Mesto', 'Galérie', 'Víno', 'Promenáda', 'UFO', 'Kaviarne'] : ['Castle', 'Danube', 'Old Town', 'Galleries', 'Wine', 'Promenade', 'UFO', 'Coffee'];
+    document.getElementById('tick').innerHTML = [...words, ...words].map(w => `<span>${w}</span>`).join('');
+    VY.icons();
+  }
+  render();
+  document.addEventListener('vy:lang', render);
+  VY.site.init('experience.html');
+}
+</script>
+</body>
+</html>

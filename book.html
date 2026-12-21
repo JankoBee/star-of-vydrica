@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book your stay – Star of Vydrica</title>
+<meta name="claude:search" content="Booking page for a riverside apartment in Bratislava: choose dates in a two-month calendar that marks booked nights, set guests, fill in contact details and pay through a simulated Stripe Checkout step. A sticky summary shows the price breakdown and cancellation terms.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<style>
+body{background:var(--paper)}
+.bhero{padding:140px var(--pad) 40px;text-align:center}
+.bhero h1{font-size:clamp(52px,10vw,150px);margin:0;line-height:.92;display:flex;flex-wrap:wrap;justify-content:center;gap:0 .2em}
+.bhero h1 b{display:inline;font-weight:800;text-transform:uppercase;color:var(--navy);letter-spacing:-.04em}
+.bhero p{color:var(--muted);max-width:520px;margin:14px auto 0}
+.steps{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:28px 0 0;padding:0;list-style:none}
+.steps li{display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;background:#fff;color:var(--muted);font-size:14px;font-weight:600;border:1px solid var(--line)}
+.steps li i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--paper);font-style:normal;font-size:13px}
+.steps li.on{color:var(--navy);border-color:var(--navy)}
+.steps li.on i{background:var(--navy);color:#fff}
+.steps li.done i{background:var(--gold);color:var(--deep)}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start;padding-bottom:clamp(64px,8vw,120px)}
+.card{background:#fff;border-radius:var(--r-lg);padding:clamp(20px,3vw,36px);border:1px solid var(--line)}
+.card+.card{margin-top:16px}
+.card h2{display:flex;align-items:center;gap:12px;margin:0 0 20px;font-size:22px;color:var(--navy)}
+.card h2 .n{width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:15px}
+.card.dim{opacity:.55}
+.card.dim h2 .n{background:var(--paper);color:var(--navy)}
+.card .dp{--cell:54px}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.frm .full{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:13px;font-weight:600;color:var(--navy)}
+.fld input,.fld select,.fld textarea{min-height:52px;padding:12px 16px;border-radius:16px;border:1px solid var(--line-2);background:#fff;outline:none;transition:border .2s,box-shadow .2s}
+.fld textarea{min-height:96px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--navy);box-shadow:0 0 0 4px rgba(25,65,99,.1)}
+.fld .err{font-size:12px;color:#b4441c;display:none}
+.fld.bad input{border-color:#b4441c}.fld.bad .err{display:block}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--navy);flex:none;margin-top:1px}
+.pay{display:flex;gap:16px;align-items:center;padding:18px;border-radius:20px;border:2px solid var(--navy);background:#fbfcfd}
+.pay .lg{display:flex;gap:6px;margin-left:auto}
+.pay .lg span{padding:4px 8px;border-radius:6px;border:1px solid var(--line-2);font-size:11px;font-weight:700;color:var(--navy)}
+.nextrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+.sum{position:sticky;top:96px}
+.sum .ph{aspect-ratio:16/10;border-radius:20px;margin-bottom:16px}
+.sum h3{margin:0;font-size:20px;color:var(--navy)}
+.sum .meta{color:var(--muted);font-size:14px;margin:2px 0 16px}
+.sum dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:10px 16px;font-size:15px}
+.sum dt{color:var(--muted)}.sum dd{margin:0;text-align:right;font-weight:500}
+.sum .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.sum .tot b{font-size:30px;color:var(--navy)}
+.sum .info{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:12px;color:var(--ink)}
+.sum .info .lucide{color:#2f8a57;flex:none;margin-top:2px}
+.sum .chip{display:flex;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;background:var(--paper);margin-bottom:8px;font-size:14px}
+.sum .chip b{color:var(--navy)}
+.sum .chip button{color:var(--navy);text-decoration:underline;font-size:13px}
+.done{text-align:center;padding:clamp(32px,5vw,64px)}
+.done .ic{width:88px;height:88px;border-radius:50%;background:var(--gold);display:grid;place-items:center;margin:0 auto 20px;color:var(--deep)}
+.done .ic .lucide{width:40px;height:40px}
+.done .code{display:inline-block;margin:16px 0;padding:10px 22px;border-radius:999px;background:var(--paper);font-size:22px;font-weight:800;letter-spacing:.06em;color:var(--navy)}
+.stripe{width:min(460px,100%);padding:0;overflow:hidden}
+.stripe .top{background:#635bff;color:#fff;padding:22px 26px;display:flex;justify-content:space-between;align-items:center}
+.stripe .body{padding:26px}
+@media(max-width:980px){.bgrid{grid-template-columns:1fr}.sum{position:static}}
+@media(max-width:600px){.frm{grid-template-columns:1fr}.card .dp{--cell:46px}}
+</style>
+
+<main>
+<section class="bhero">
+  <h1><b data-split="chars" data-now data-i18n="b.t1">Book.</b><span class="brace" data-split="chars" data-now data-i18n="b.t2">{your stay}</span></h1>
+  <p data-i18n="b.lead" data-reveal=".8" data-now>Pick your dates, tell us who's coming and pay securely. Booked nights are crossed out in the calendar.</p>
+  <ol class="steps" id="steps"></ol>
+</section>
+
+<section class="wrap">
+  <div class="bgrid">
+    <div id="flow">
+      <div class="card" id="s1">
+        <h2><span class="n">1</span><span data-i18n="b.s1">Dates & guests</span></h2>
+        <div id="s1b"><div id="dp"></div>
+        <div style="margin-top:22px;padding-top:6px;border-top:1px solid var(--line)"><div id="gs"></div></div></div>
+        <div class="nextrow"><span class="note" id="s1msg"></span><button type="button" class="btn navy" id="to2"><span data-i18n="b.cont">Continue</span><i data-lucide="arrow-right"></i></button></div>
+      </div>
+      <div class="card dim" id="s2">
+        <h2><span class="n">2</span><span data-i18n="b.s2">Your details</span></h2>
+        <form class="frm" id="frm" novalidate hidden>
+          <div class="fld"><label for="f1" data-i18n="b.first">First name</label><input id="f1" name="first" autocomplete="given-name" required><span class="err" data-i18n="b.req">Required</span></div>
+          <div class="fld"><label for="f2" data-i18n="b.last">Last name</label><input id="f2" name="last" autocomplete="family-name" required><span class="err" data-i18n="b.req">Required</span></div>
+          <div class="fld"><label for="f3">E-mail</label><input id="f3" name="email" type="email" autocomplete="email" required><span class="err" data-i18n="b.reqMail">Enter a valid e-mail</span></div>
+          <div class="fld"><label for="f4" data-i18n="b.phone">Phone</label><input id="f4" name="phone" type="tel" autocomplete="tel" required><span class="err" data-i18n="b.req">Required</span></div>
+          <div class="fld"><label for="f5" data-i18n="b.country">Country</label><select id="f5" name="country" autocomplete="country"><option>SK</option><option>CZ</option><option>AT</option><option>DE</option><option>HU</option><option>PL</option><option>GB</option><option>IT</option><option>FR</option><option>US</option><option value="other">Other</option></select></div>
+          <div class="fld"><label for="f6" data-i18n="b.eta">Estimated arrival</label><select id="f6" name="eta"><option>15:00–17:00</option><option>17:00–19:00</option><option>19:00–21:00</option><option>21:00+</option></select></div>
+          <div class="fld full"><label for="f7" data-i18n="b.note">Message for the host (optional)</label><textarea id="f7" name="note"></textarea></div>
+          <label class="chk full"><input type="checkbox" id="f8" required><span data-i18n="b.terms">I agree to the house rules, cancellation policy and processing of my data for this booking.</span></label>
+          <div class="nextrow full"><button type="button" class="btn ghost" data-back="1"><i data-lucide="arrow-left"></i><span data-i18n="b.back">Back</span></button><button type="submit" class="btn navy"><span data-i18n="b.cont">Continue</span><i data-lucide="arrow-right"></i></button></div>
+        </form>
+      </div>
+      <div class="card dim" id="s3">
+        <h2><span class="n">3</span><span data-i18n="b.s3">Payment</span></h2>
+        <div id="payBox" hidden>
+          <div class="pay"><i data-lucide="credit-card"></i><div><b data-i18n="b.payCard">Card, Apple Pay or Google Pay</b><div class="note" data-i18n="b.payVia">Secure payment via Stripe Checkout</div></div><div class="lg"><span>VISA</span><span>MC</span><span>Pay</span></div></div>
+          <p class="note" style="margin:14px 2px" data-i18n="b.payNote">You'll be taken to Stripe's payment page. We never see your card details. In this demo the payment step is simulated – no card is charged.</p>
+          <div class="nextrow"><button type="button" class="btn ghost" data-back="2"><i data-lucide="arrow-left"></i><span data-i18n="b.back">Back</span></button><button type="button" class="btn gold" id="payBtn" data-cursor="Pay"><i data-lucide="lock"></i><span id="payLbl">Pay</span></button></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="card sum" id="sum" aria-live="polite"></aside>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="stripe" role="dialog" aria-modal="true" aria-label="Stripe Checkout (simulation)"><div class="sheet stripe">
+  <div class="top"><b>stripe</b><span style="font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.2)">TEST MODE</span></div>
+  <div class="body"><p class="note" style="margin-top:0" data-i18n="b.simTitle">Simulated Stripe Checkout. In production this is Stripe's hosted page (Checkout Session) – the result comes back via webhook.</p>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 22px"><span>Star of Vydrica</span><b id="simAmt" style="font-size:28px;color:var(--navy)"></b></div>
+    <div style="display:grid;gap:10px"><button type="button" class="btn navy" id="simOk"><i data-lucide="circle-check"></i><span data-i18n="b.simOk">Simulate successful payment</span></button><button type="button" class="btn ghost" id="simFail"><i data-lucide="circle-x"></i><span data-i18n="b.simFail">Simulate declined card</span></button></div>
+    <p class="note dp-msg err" id="simErr" style="display:none;margin-top:12px"></p>
+  </div>
+</div></div>
+
+<footer data-ftr></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.28/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.84.0/dist/umd/lucide.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+{
+  Object.assign(VY.i18n.en, {
+    'b.lead': "Pick your dates, tell us who's coming and pay securely. Booked nights are crossed out in the calendar.",
+    'b.s1': 'Dates & guests', 'b.s2': 'Your details', 'b.s3': 'Payment', 'b.s4': 'Confirmed', 'b.cont': 'Continue', 'b.back': 'Back',
+    'b.first': 'First name', 'b.last': 'Last name', 'b.phone': 'Phone', 'b.country': 'Country', 'b.eta': 'Estimated arrival', 'b.note': 'Message for the host (optional)',
+    'b.req': 'Required', 'b.reqMail': 'Enter a valid e-mail', 'b.terms': 'I agree to the house rules, cancellation policy and processing of my data for this booking.',
+    'b.payCard': 'Card, Apple Pay or Google Pay', 'b.payVia': 'Secure payment via Stripe Checkout', 'b.payNote': "You'll be taken to Stripe's payment page. We never see your card details. In this demo the payment step is simulated – no card is charged.",
+    'b.pay': 'Pay {x}', 'b.simTitle': "Simulated Stripe Checkout. In production this is Stripe's hosted page (Checkout Session) – the result comes back via webhook.",
+    'b.simOk': 'Simulate successful payment', 'b.simFail': 'Simulate declined card', 'b.declined': 'Card declined – try again or use another card.',
+    'b.sumNights': '{n} × {p}', 'b.clean': 'Cleaning', 'b.tax': 'City tax', 'b.total': 'Total', 'b.noFees': 'No platform fees – you book with the owner',
+    'b.freeC': 'Free cancellation until {d}', 'b.nonref': 'Non-refundable – arrival is within {n} days', 'b.edit': 'Edit', 'b.dates': 'Dates', 'b.who': 'Guests',
+    'b.pickDates': 'Choose arrival and departure to continue.', 'b.taken': 'Sorry, these dates were just booked. Please pick other dates.',
+    'b.okT': 'Booking confirmed', 'b.pendT': 'Booking request received', 'b.okP': 'Thank you, {name}. Your stay {d} is booked. Check-in details are sent 48 hours before arrival.', 'b.pendP': 'Thank you, {name}. The host will confirm your stay {d} shortly.',
+    'b.demo': 'Demo – no e-mails are sent yet.', 'b.home': 'Back to the apartment', 'b.another': 'New booking', 'b.empty': 'Your stay will appear here.'
+  });
+  Object.assign(VY.i18n.sk, {
+    'b.lead': 'Vyberte termín, počet hostí a zaplaťte bezpečne online. Obsadené noci sú v kalendári prečiarknuté.',
+    'b.s1': 'Termín a hostia', 'b.s2': 'Vaše údaje', 'b.s3': 'Platba', 'b.s4': 'Potvrdené', 'b.cont': 'Pokračovať', 'b.back': 'Späť',
+    'b.first': 'Meno', 'b.last': 'Priezvisko', 'b.phone': 'Telefón', 'b.country': 'Krajina', 'b.eta': 'Predpokladaný príchod', 'b.note': 'Správa pre hostiteľa (nepovinné)',
+    'b.req': 'Povinné pole', 'b.reqMail': 'Zadajte platný e-mail', 'b.terms': 'Súhlasím s domovým poriadkom, storno podmienkami a spracovaním údajov pre túto rezerváciu.',
+    'b.payCard': 'Karta, Apple Pay alebo Google Pay', 'b.payVia': 'Bezpečná platba cez Stripe Checkout', 'b.payNote': 'Presmerujeme vás na platobnú stránku Stripe. Údaje o karte nikdy nevidíme. V tejto ukážke je platba simulovaná – nič sa nestrhne.',
+    'b.pay': 'Zaplatiť {x}', 'b.simTitle': 'Simulovaný Stripe Checkout. V ostrej verzii je to hostovaná stránka Stripe (Checkout Session) – výsledok príde cez webhook.',
+    'b.simOk': 'Simulovať úspešnú platbu', 'b.simFail': 'Simulovať zamietnutú kartu', 'b.declined': 'Karta bola zamietnutá – skúste znova alebo inú kartu.',
+    'b.sumNights': '{n} × {p}', 'b.clean': 'Upratovanie', 'b.tax': 'Miestna daň', 'b.total': 'Spolu', 'b.noFees': 'Bez poplatkov platforiem – rezervujete u majiteľa',
+    'b.freeC': 'Bezplatné zrušenie do {d}', 'b.nonref': 'Nevratné – príchod je do {n} dní', 'b.edit': 'Upraviť', 'b.dates': 'Termín', 'b.who': 'Hostia',
+    'b.pickDates': 'Vyberte príchod a odchod a pokračujte.', 'b.taken': 'Tento termín sa práve obsadil. Vyberte, prosím, iný.',
+    'b.okT': 'Rezervácia potvrdená', 'b.pendT': 'Žiadosť o rezerváciu prijatá', 'b.okP': 'Ďakujeme, {name}. Pobyt {d} je rezervovaný. Pokyny k check-inu posielame 48 hodín pred príchodom.', 'b.pendP': 'Ďakujeme, {name}. Hostiteľ váš pobyt {d} čoskoro potvrdí.',
+    'b.demo': 'Ukážka – e-maily sa zatiaľ neodosielajú.', 'b.home': 'Späť na apartmán', 'b.another': 'Nová rezervácia', 'b.empty': 'Tu sa zobrazí váš pobyt.'
+  });
+
+  const g = VY.draft, img = VY.property.images;
+  let step = 1, guest = null;
+  const $ = id => document.getElementById(id);
+  const dp = new VY.DatePicker($('dp'), { ci: g.ci, co: g.co, prices: true, onChange(ci, co) { g.ci = ci; g.co = co; VY.saveDraft(); summary(); } });
+  VY.guests($('gs'), g, () => { VY.saveDraft(); summary(); });
+
+  function steps() {
+    $('steps').innerHTML = ['b.s1', 'b.s2', 'b.s3', 'b.s4'].map((k, i) => `<li class="${i + 1 === step ? 'on' : i + 1 < step ? 'done' : ''}"><i>${i + 1 < step ? '✓' : i + 1}</i>${VY.t(k)}</li>`).join('');
+    ['s1', 's2', 's3'].forEach((id, i) => $(id).classList.toggle('dim', i + 1 !== step));
+    $('frm').hidden = step !== 2; $('payBox').hidden = step !== 3;
+    $('s1b').style.display = step === 1 ? '' : 'none';
+    $('to2').style.display = step === 1 ? '' : 'none'; $('s1msg').style.display = step === 1 ? '' : 'none';
+  }
+  function go(n) { step = n; steps(); summary(); const t = $('s' + Math.min(n, 3)); if (t) (VY.lenis ? VY.lenis.scrollTo(t, { offset: -110 }) : t.scrollIntoView({ behavior: 'smooth' })); }
+
+  function summary() {
+    const s = $('sum');
+    const P = VY.property;
+    let h = `<div class="ph"><img src="${img.living}" alt=""></div><h3>${VY.esc(P.name)}</h3><div class="meta">Vydrica · Bratislava · ${P.size} m² · ${P.bedrooms} ${VY.t('st.bedrooms')}</div>`;
+    if (!g.ci || !g.co || !VY.store.state.ready) { s.innerHTML = h + `<p class="note">${VY.t('b.empty')}</p>`; return; }
+    const q = VY.store.quote(g.ci, g.co, g);
+    const groups = {}; q.perNight.forEach(n => groups[n.price] = (groups[n.price] || 0) + 1);
+    h += `<div class="chip"><span><small class="note">${VY.t('b.dates')}</small><br><b>${VY.fdate(g.ci)} – ${VY.fdate(g.co)}</b> · ${VY.nightsLabel(q.nights)}</span>${step < 4 ? `<button type="button" data-edit>${VY.t('b.edit')}</button>` : ''}</div>`;
+    h += `<div class="chip"><span><small class="note">${VY.t('b.who')}</small><br><b>${VY.guestLabel(g)}</b>${g.infants ? ' + ' + g.infants : ''}</span>${step < 4 ? `<button type="button" data-edit>${VY.t('b.edit')}</button>` : ''}</div><dl style="margin-top:16px">`;
+    for (const p in groups) h += `<dt>${VY.t('b.sumNights', { n: groups[p], p: VY.money(+p) })}</dt><dd>${VY.money(groups[p] * p)}</dd>`;
+    h += `<dt>${VY.t('b.clean')}</dt><dd>${VY.money(q.cleaning)}</dd><dt>${VY.t('b.tax')} <span class="note">(${VY.money(VY.store.state.settings.cityTax, 2)} ${VY.lang() === 'sk' ? '/ os. / noc' : '/ person / night'})</span></dt><dd>${VY.money(q.tax, 2)}</dd></dl>`;
+    h += `<div class="tot"><span>${VY.t('b.total')}</span><b>${VY.money(q.total, 2)}</b></div>`;
+    const free = q.freeCancelUntil >= VY.dates.today();
+    h += `<div class="info"><i data-lucide="${free ? 'circle-check' : 'info'}" style="${free ? '' : 'color:var(--muted)'}"></i><span>${free ? VY.t('b.freeC', { d: VY.fdate(q.freeCancelUntil, { day: 'numeric', month: 'long', year: 'numeric' }) }) : VY.t('b.nonref', { n: VY.store.state.settings.freeCancelDays })}</span></div>`;
+    h += `<div class="info"><i data-lucide="shield-check"></i><span>${VY.t('b.noFees')}</span></div>`;
+    s.innerHTML = h; VY.icons();
+    s.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => go(1));
+    $('payLbl').textContent = VY.t('b.pay', { x: VY.money(q.total, 2) }); $('simAmt').textContent = VY.money(q.total, 2);
+    $('s1msg').textContent = '';
+  }
+
+  $('to2').onclick = () => {
+    if (!g.ci || !g.co) { $('s1msg').textContent = VY.t('b.pickDates'); $('s1msg').style.color = '#b4441c'; return; }
+    if (!VY.store.rangeFree(g.ci, g.co)) { $('s1msg').textContent = VY.t('b.taken'); return; }
+    go(2);
+  };
+  document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => go(+b.dataset.back));
+  $('frm').addEventListener('submit', e => {
+    e.preventDefault();
+    let ok = true; const f = e.target;
+    f.querySelectorAll('.fld').forEach(x => x.classList.remove('bad'));
+    ['f1', 'f2', 'f4'].forEach(id => { if (!$(id).value.trim()) { $(id).closest('.fld').classList.add('bad'); ok = false; } });
+    if (!/^\S+@\S+\.\S+$/.test($('f3').value)) { $('f3').closest('.fld').classList.add('bad'); ok = false; }
+    if (!$('f8').checked) { $('f8').closest('label').style.color = '#b4441c'; ok = false; } else $('f8').closest('label').style.color = '';
+    if (!ok) return;
+    guest = { first: $('f1').value.trim(), last: $('f2').value.trim(), email: $('f3').value.trim(), phone: $('f4').value.trim(), country: $('f5').value, eta: $('f6').value, note: $('f7').value.trim() };
+    go(3);
+  });
+
+  const modal = $('stripe');
+  $('payBtn').onclick = () => { if (!VY.store.rangeFree(g.ci, g.co)) { alertTaken(); return; } $('simErr').style.display = 'none'; modal.classList.add('open'); };
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+  $('simFail').onclick = () => { $('simErr').textContent = VY.t('b.declined'); $('simErr').style.display = 'block'; };
+  function alertTaken() { go(1); $('s1msg').textContent = VY.t('b.taken'); $('s1msg').style.color = '#b4441c'; }
+  $('simOk').onclick = async () => {
+    const b = $('simOk'); b.disabled = true;
+    try {
+      const s = VY.store.state.settings, q = VY.store.quote(g.ci, g.co, g);
+      const booking = await VY.store.createBooking({ checkIn: g.ci, checkOut: g.co, adults: g.adults, children: g.children, infants: g.infants, guest, price: q, lang: VY.lang(),
+        status: s.instant ? 'confirmed' : 'pending',
+        payment: { status: 'paid', amount: q.total, fee: VY.store.stripeFee(q.total), paidAt: new Date().toISOString(), ref: 'cs_test_' + Math.random().toString(36).slice(2, 12), method: 'card' } });
+      modal.classList.remove('open'); done(booking);
+    } catch (e) { modal.classList.remove('open'); if (e.message === 'taken') alertTaken(); else { $('simErr').textContent = 'Error: ' + (e.message || e.code || e); $('simErr').style.display = 'block'; modal.classList.add('open'); } }
+    b.disabled = false;
+  };
+  function done(b) {
+    step = 4; steps(); summary();
+    const ok = b.status === 'confirmed', d = VY.fdate(b.checkIn) + ' – ' + VY.fdate(b.checkOut);
+    $('flow').innerHTML = `<div class="card done"><div class="ic"><i data-lucide="check"></i></div><h2 class="h m" style="justify-content:center;margin:0"><b>${VY.t(ok ? 'b.okT' : 'b.pendT')}</b></h2><div class="code">${VY.esc(b.code)}</div><p style="max-width:460px;margin:0 auto 6px">${VY.esc(VY.t(ok ? 'b.okP' : 'b.pendP', { name: b.guest.first, d }))}</p><p class="note">${VY.t('b.demo')}</p><div class="nextrow" style="justify-content:center"><a class="btn ghost" href="index.html">${VY.t('b.home')}</a><a class="btn navy" href="book.html" id="again">${VY.t('b.another')}</a></div></div>`;
+    VY.icons(); g.ci = g.co = null; VY.saveDraft();
+    window.gsap && gsap.fromTo('.done .ic', { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: 1, ease: 'elastic.out(1,.6)' });
+    VY.lenis ? VY.lenis.scrollTo(0) : scrollTo(0, 0);
+  }
+
+  VY.store.subscribe(summary);
+  document.addEventListener('vy:lang', () => { steps(); summary(); });
+  steps(); summary();
+  VY.site.init('book.html');
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

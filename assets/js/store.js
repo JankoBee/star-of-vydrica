@@ -1,0 +1,130 @@
+/* Data layer. One interface, two backends:
+   - "db": the artifact's shared database (bookings visible across devices)
+   - "local": this browser only (fallback / offline demo)
+   On Cloudflare this file is the only one to swap: Worker + D1 for bookings,
+   Stripe Checkout Session + webhook for payments. */
+(function () {
+  const VY = window.VY;
+  const LS = 'vy:data:v1';
+  const D = VY.dates = {
+    key(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
+    parse(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); },
+    add(s, n) { const d = D.parse(s); d.setDate(d.getDate() + n); return D.key(d); },
+    diff(a, b) { return Math.round((D.parse(b) - D.parse(a)) / 864e5); },
+    today() { return D.key(new Date()); }
+  };
+
+  const st = { mode: 'loading', bookings: [], blocks: [], settings: { ...VY.defaults }, ready: false };
+  const subs = new Set();
+  let db = null;
+  const emit = () => subs.forEach(f => { try { f(st); } catch (e) { console.error(e); } });
+
+  /* ---------- helpers ---------- */
+  const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+  const code = () => 'VY-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  const active = b => b.status !== 'cancelled';
+
+  function occupiedNights() {
+    const set = new Set();
+    for (const b of st.bookings) if (active(b)) for (let k = b.checkIn; k < b.checkOut; k = D.add(k, 1)) set.add(k);
+    for (const b of st.blocks) for (let k = b.from; k < b.to; k = D.add(k, 1)) set.add(k);
+    return set;
+  }
+  function rangeFree(ci, co, ignoreId) {
+    for (const b of st.bookings) if (active(b) && b.id !== ignoreId && ci < b.checkOut && co > b.checkIn) return false;
+    for (const b of st.blocks) if (ci < b.to && co > b.from) return false;
+    return true;
+  }
+  function quote(ci, co, guests) {
+    const s = st.settings, nights = [];
+    for (let k = ci; k < co; k = D.add(k, 1)) { const dow = D.parse(k).getDay(); nights.push({ date: k, price: (dow === 5 || dow === 6) ? s.weekend : s.nightly }); }
+    const n = nights.length, lodging = nights.reduce((a, x) => a + x.price, 0);
+    const taxed = Math.max(0, (guests && guests.adults) || 0) + Math.max(0, (guests && guests.children) || 0);
+    const tax = +(s.cityTax * taxed * n).toFixed(2);
+    const total = +(lodging + s.cleaning + tax).toFixed(2);
+    return { nights: n, perNight: nights, lodging, cleaning: s.cleaning, tax, total, freeCancelUntil: D.add(ci, -s.freeCancelDays) };
+  }
+  const stripeFee = amt => +((amt * st.settings.stripePct / 100) + st.settings.stripeFixed).toFixed(2);
+
+  /* ---------- local backend ---------- */
+  function seedLocal() {
+    const t = D.today(), a = n => D.add(t, n);
+    const mk = (o, ci, n, g, st2, pay, src, extra = {}) => {
+      const co = a(ci + n), b = { id: uid(), code: code(), status: st2, checkIn: a(ci), checkOut: co, adults: g[0], children: g[1], infants: 0, guest: o, source: src, createdAt: new Date(Date.now() - (30 - ci) * 864e5).toISOString(), ...extra };
+      b.price = quote(b.checkIn, co, { adults: g[0], children: g[1] });
+      b.payment = pay === 'paid' ? { status: 'paid', amount: b.price.total, fee: stripeFee(b.price.total), paidAt: b.createdAt, ref: 'pi_demo_' + uid() } : pay === 'refunded' ? { status: 'refunded', amount: b.price.total, fee: stripeFee(b.price.total), refund: b.price.total, paidAt: b.createdAt, ref: 'pi_demo_' + uid() } : { status: 'unpaid', amount: 0, fee: 0 };
+      return b;
+    };
+    return {
+      bookings: [
+        mk({ first: 'Lukas', last: 'Berger', email: 'lukas.berger@example.com', phone: '+43 660 000 000', country: 'AT' }, -21, 3, [2, 0], 'completed', 'paid', 'web'),
+        mk({ first: 'Emma', last: 'Novak', email: 'emma.novak@example.com', phone: '+420 600 000 000', country: 'CZ' }, -1, 4, [2, 1], 'confirmed', 'paid', 'web'),
+        mk({ first: 'Daniel', last: 'Fischer', email: 'd.fischer@example.com', phone: '+49 150 0000000', country: 'DE' }, 6, 3, [2, 0], 'confirmed', 'paid', 'web'),
+        mk({ first: 'Sofia', last: 'Rossi', email: 'sofia.rossi@example.com', phone: '+39 300 000 0000', country: 'IT' }, 11, 2, [2, 0], 'cancelled', 'refunded', 'web', { cancelReason: 'Guest request – plans changed' }),
+        mk({ first: 'Peter', last: 'Horváth', email: 'peter.h@example.com', phone: '+421 900 000 001', country: 'SK' }, 15, 3, [3, 1], 'pending', 'unpaid', 'web'),
+        mk({ first: 'Anna', last: 'Kowalska', email: 'anna.k@example.com', phone: '+48 500 000 000', country: 'PL' }, 22, 5, [2, 2], 'confirmed', 'paid', 'web'),
+        mk({ first: 'James', last: 'Taylor', email: 'j.taylor@example.com', phone: '+44 7700 000000', country: 'GB' }, 31, 4, [2, 0], 'confirmed', 'unpaid', 'manual', { note: 'Phone booking, pays on arrival' })
+      ],
+      blocks: [{ id: uid(), from: a(40), to: a(43), note: 'Maintenance' }],
+      settings: { ...VY.defaults }
+    };
+  }
+  function loadLocal() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { }
+    if (!d) { d = seedLocal(); saveLocal(d); }
+    st.bookings = d.bookings || []; st.blocks = d.blocks || []; st.settings = { ...VY.defaults, ...(d.settings || {}) };
+  }
+  function saveLocal(d) { try { localStorage.setItem(LS, JSON.stringify(d || { bookings: st.bookings, blocks: st.blocks, settings: st.settings })); } catch (e) { } }
+
+  /* ---------- db backend ---------- */
+  function startDb() {
+    const docs = s => s.docs.filter(x => x.exists).map(x => ({ ...x.data(), id: x.id }));
+    db.collection('bookings').onSnapshot(s => { st.bookings = docs(s); st.ready = true; emit(); }, e => console.warn('bookings', e));
+    db.collection('blocks').onSnapshot(s => { st.blocks = docs(s); emit(); }, e => console.warn('blocks', e));
+    db.doc('settings/main').onSnapshot(s => { st.settings = { ...VY.defaults, ...(s.exists ? s.data() : {}) }; emit(); }, e => console.warn('settings', e));
+  }
+
+  async function write(coll, obj) {
+    if (st.mode === 'db') { const { id, ...body } = obj; await db.doc(coll + '/' + id).set(JSON.parse(JSON.stringify(body))); }
+    else { const arr = st[coll]; const i = arr.findIndex(x => x.id === obj.id); if (i < 0) arr.push(obj); else arr[i] = obj; saveLocal(); emit(); }
+  }
+  async function remove(coll, id) {
+    if (st.mode === 'db') await db.doc(coll + '/' + id).delete();
+    else { st[coll] = st[coll].filter(x => x.id !== id); saveLocal(); emit(); }
+  }
+
+  VY.store = {
+    get state() { return st; },
+    subscribe(f) { subs.add(f); if (st.mode !== 'loading') f(st); return () => subs.delete(f); },
+    occupiedNights, rangeFree, quote, stripeFee, code,
+    async init() {
+      let timer;
+      const fallback = new Promise(r => { timer = setTimeout(() => r(null), 5000); });
+      try { if (window.claude && window.claude.use) db = await Promise.race([window.claude.use('db'), fallback]); } catch (e) { db = null; }
+      clearTimeout(timer);
+      if (db) { st.mode = 'db'; startDb(); setTimeout(() => { if (!st.ready) { st.ready = true; emit(); } }, 8000); }
+      else { st.mode = 'local'; loadLocal(); st.ready = true; emit(); }
+    },
+    async createBooking(data) {
+      if (!rangeFree(data.checkIn, data.checkOut)) throw new Error('taken');
+      const b = { id: uid(), code: code(), createdAt: new Date().toISOString(), source: 'web', infants: 0, ...data };
+      b.price = b.price || quote(b.checkIn, b.checkOut, b);
+      b.history = [{ at: b.createdAt, what: 'created' }].concat(b.history || []);
+      await write('bookings', b); return b;
+    },
+    async updateBooking(id, patch, what) {
+      const cur = st.bookings.find(b => b.id === id); if (!cur) throw new Error('missing');
+      const next = { ...JSON.parse(JSON.stringify(cur)), ...patch };
+      if (what) next.history = (cur.history || []).concat([{ at: new Date().toISOString(), what }]);
+      await write('bookings', next); return next;
+    },
+    async addBlock(from, to, note) { await write('blocks', { id: uid(), from, to, note: note || '' }); },
+    async removeBlock(id) { await remove('blocks', id); },
+    async saveSettings(s) {
+      const next = { ...st.settings, ...s };
+      if (st.mode === 'db') await db.doc('settings/main').set(next); else { st.settings = next; saveLocal(); emit(); }
+    },
+    resetLocal() { try { localStorage.removeItem(LS); } catch (e) { } loadLocal(); emit(); }
+  };
+})();

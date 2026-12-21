@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin – Star of Vydrica</title>
+<meta name="claude:search" content="Landlord admin dashboard for a short-term rental apartment: overview of revenue and occupancy, a searchable bookings table with detail drawer, confirm and cancel with refund, a month calendar with bookings and blocked dates, Stripe payments overview and pricing settings.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+body{background:var(--paper);font-size:15px}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.side{background:var(--deep);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.side .logo{padding:4px 10px 22px}
+.side nav a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;color:rgba(255,255,255,.75);font-weight:500}
+.side nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.side nav a[aria-current=page]{background:var(--gold);color:var(--deep);font-weight:700}
+.side nav a .cnt{margin-left:auto;font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.15)}
+.side nav a[aria-current=page] .cnt{background:rgba(5,30,45,.12)}
+.side .foot{margin-top:auto;display:grid;gap:10px;font-size:13px;color:rgba(255,255,255,.6)}
+.mode{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.mode i{width:8px;height:8px;border-radius:50%;background:#56c98a;flex:none}
+.mode.local i{background:var(--gold)}
+.main{padding:24px clamp(16px,3vw,40px) 60px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:22px}
+.top h1{margin:0;font-size:30px;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin-right:auto}
+.srch{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid var(--line);min-width:min(300px,100%)}
+.srch input{border:0;outline:0;background:none;flex:1;min-height:44px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:var(--r-md);padding:20px;border:1px solid var(--line)}
+.kpi small{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600}
+.kpi b{display:block;font-size:32px;font-weight:800;color:var(--navy);margin-top:8px;letter-spacing:-.02em}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi.hl{background:var(--navy);color:#fff;border-color:var(--navy)}.kpi.hl b,.kpi.hl small,.kpi.hl span{color:#fff}.kpi.hl span{opacity:.7}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.box{background:#fff;border-radius:var(--r-lg);border:1px solid var(--line);padding:22px}
+.box h2{margin:0 0 14px;font-size:18px;color:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.box h2 a{font-size:13px;font-weight:600;color:var(--muted)}
+.ev{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ev:last-child{border-bottom:0}
+.ev .d{width:52px;text-align:center;flex:none;border-radius:14px;background:var(--paper);padding:6px 0}
+.ev .d b{display:block;font-size:20px;color:var(--navy);line-height:1}.ev .d small{font-size:11px;color:var(--muted);text-transform:uppercase}
+.ev .w{flex:1;min-width:0}.ev .w b{display:block;color:var(--ink)}.ev .w small{color:var(--muted)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 48px;align-items:center;gap:10px;font-size:13px}
+.bar .t{height:12px;border-radius:999px;background:var(--paper);overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:999px;background:var(--navy)}
+.bar b{text-align:right;color:var(--navy)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-confirmed{background:#e3f4ea;color:#1f7a49}.b-pending{background:#fdf1d4;color:#9a6a00}.b-cancelled{background:#f8e4e0;color:#a33b22}.b-completed{background:#e8edf2;color:#4f5f70}
+.b-paid{background:#e3f4ea;color:#1f7a49}.b-unpaid{background:#fdf1d4;color:#9a6a00}.b-refunded,.b-partially_refunded{background:#ede7f8;color:#5b3fa3}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips button{min-height:40px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:600;color:var(--muted);font-size:14px}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--r-lg);overflow:hidden}
+.tbl th{text-align:left;font-size:12px;font-weight:700;color:var(--muted);padding:14px 16px;border-bottom:1px solid var(--line);background:#fbfbf9;white-space:nowrap}
+.tbl td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tbody tr{cursor:pointer;transition:background .2s}
+.tbl tbody tr:hover{background:#fbfaf6}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl td b{color:var(--navy)}
+.tbl small{color:var(--muted);display:block}
+.tw{border-radius:var(--r-lg);border:1px solid var(--line);overflow:auto;background:#fff}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+/* drawer */
+.drawer{position:fixed;inset:0 0 0 auto;width:min(520px,100%);background:#fff;z-index:70;box-shadow:-30px 0 80px -30px rgba(5,30,45,.4);transform:translateX(105%);transition:transform .5s var(--ease);overflow:auto;padding:28px}
+.drawer.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(5,30,45,.35);z-index:69;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer .x{position:absolute;right:20px;top:20px;width:44px;height:44px;border-radius:50%;background:var(--paper);display:grid;place-items:center}
+.drawer h2{margin:0;font-size:26px;color:var(--navy)}
+.dl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px 14px;margin:0}
+.dl dt{color:var(--muted)}.dl dd{margin:0;word-break:break-word}
+.sect{padding:18px 0;border-top:1px solid var(--line)}
+.sect h3{margin:0 0 12px;font-size:14px;color:var(--muted);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn.red{background:#a33b22;color:#fff}.btn.red:hover{background:#86301b}
+.btn.sm{min-height:40px;padding:0 16px;font-size:14px}
+.hist{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:14px}
+.hist li{display:flex;gap:10px}.hist li span{color:var(--muted);white-space:nowrap}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:13px;font-weight:600;color:var(--navy)}
+.fld input,.fld select,.fld textarea{min-height:46px;padding:10px 14px;border-radius:14px;border:1px solid var(--line-2);background:#fff;outline:none;width:100%}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--navy)}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;border:1px solid var(--line-2);cursor:pointer}
+.opt:has(input:checked){border-color:var(--navy);background:#f6f8fa}
+.opt input{accent-color:var(--navy);width:20px;height:20px;margin-top:2px}
+/* calendar */
+.cal-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.cal-h h2{margin:0 auto 0 0;font-size:22px;color:var(--navy);text-transform:capitalize}
+.cal{background:#fff;border-radius:var(--r-lg);border:1px solid var(--line);overflow:hidden}
+.cal .dows{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#fbfbf9;border-bottom:1px solid var(--line)}
+.cal .dows div{padding:10px;font-size:12px;font-weight:700;color:var(--muted)}
+.wk{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));min-height:104px;border-bottom:1px solid var(--line)}
+.wk:last-child{border-bottom:0}
+.cd{border-left:1px solid var(--line);padding:8px 10px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.cd:first-child{border-left:0}
+.cd.out{color:#c3cad1;background:#fcfcfb}
+.cd.today{color:var(--gold)}
+.cd.today span{background:var(--navy);color:#fff;border-radius:999px;padding:2px 8px}
+.cd.sel{background:var(--gold-soft)}
+.cd:hover{background:#faf9f5}
+.seg{position:absolute;top:40px;height:30px;border-radius:999px;padding:0 12px;display:flex;align-items:center;font-size:12px;font-weight:700;overflow:hidden;white-space:nowrap;cursor:pointer;z-index:1}
+.seg.lane2{top:72px}
+.seg.confirmed{background:var(--navy);color:#fff}.seg.pending{background:var(--gold);color:var(--deep)}.seg.completed{background:#9aa8b5;color:#fff}
+.seg.block{background:repeating-linear-gradient(135deg,#e8ecef 0 6px,#d8dee3 6px 12px);color:var(--navy)}
+.seg.cl{border-top-left-radius:0;border-bottom-left-radius:0}.seg.cr{border-top-right-radius:0;border-bottom-right-radius:0}
+.note2{display:flex;gap:12px;padding:16px 18px;border-radius:18px;background:#fff;border:1px dashed var(--line-2);font-size:14px;color:var(--ink)}
+.note2 .lucide{color:var(--navy);flex:none;margin-top:2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,200%);opacity:0;background:var(--deep);color:#fff;padding:14px 20px;border-radius:999px;z-index:99;transition:transform .4s var(--ease);font-weight:600}
+.toast.on{transform:translate(-50%,0);opacity:1}
+@media(max-width:1100px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:12px}.side .logo{padding:0 8px 0 0}.side nav{display:flex;gap:4px}.side nav a{white-space:nowrap;padding:10px 12px}.side nav a .t{display:none}.side .foot{display:none}.dl{grid-template-columns:1fr}}
+@media(max-width:600px){.kpis{grid-template-columns:1fr}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 16px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;color:var(--muted);font-size:12px}.stack td.num{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>window.VY_FORCE_LANG = 'sk';</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <a class="logo" href="../index.html" id="lg"></a>
+    <nav id="nav"></nav>
+    <div class="foot">
+      <div class="mode" id="mode"><i></i><span>Načítavam…</span></div>
+      <a href="../index.html" style="display:flex;gap:8px;align-items:center"><i data-lucide="external-link"></i>Otvoriť web</a>
+      <span>Prihlásenie doplníme neskôr – teraz je admin otvorený na testovanie.</span>
+    </div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="msheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.84.0/dist/umd/lucide.min.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/site.js"></script>
+<script>
+{
+  const S = VY.store, D = VY.dates, E = VY.esc, $ = id => document.getElementById(id);
+  const money = (n, d) => VY.money(n, d ?? 2);
+  const fd = (k, o) => VY.fdate(k, o || { day: 'numeric', month: 'short' });
+  const fdt = iso => new Intl.DateTimeFormat('sk-SK', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  const STATUS = { confirmed: 'Potvrdená', pending: 'Čaká', cancelled: 'Zrušená', completed: 'Ukončená' };
+  const PAY = { paid: 'Zaplatené', unpaid: 'Nezaplatené', refunded: 'Refundované', partially_refunded: 'Čiastočne refund.' };
+  const SRC = { web: 'Web', manual: 'Manuálne', airbnb: 'Airbnb', booking: 'Booking.com', phone: 'Telefón' };
+  const HIST = { created: 'Rezervácia vytvorená', confirmed: 'Potvrdená', paid: 'Označená ako zaplatená', cancelled: 'Zrušená', note: 'Poznámka upravená' };
+  const VIEWS = [['prehlad', 'layout-dashboard', 'Prehľad'], ['rezervacie', 'calendar-check', 'Rezervácie'], ['kalendar', 'calendar-range', 'Kalendár'], ['platby', 'credit-card', 'Platby'], ['nastavenia', 'settings', 'Nastavenia']];
+  const ui = { view: 'prehlad', filter: 'all', q: '', month: new Date(new Date().getFullYear(), new Date().getMonth(), 1), sel: null, open: null };
+
+  const eff = b => b.status === 'confirmed' && b.checkOut <= D.today() ? 'completed' : b.status;
+  const badge = s => `<span class="badge b-${s}">${STATUS[s] || PAY[s] || s}</span>`;
+  const gname = b => E((b.guest?.first || '') + ' ' + (b.guest?.last || ''));
+  const nights = b => D.diff(b.checkIn, b.checkOut);
+  const paidNet = b => { const p = b.payment || {}; if (p.status === 'paid') return p.amount - (p.fee || 0); if (p.status === 'refunded' || p.status === 'partially_refunded') return p.amount - (p.refund || 0) - (p.fee || 0); return 0; };
+  const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); };
+
+  $('lg').innerHTML = VY.logo(true);
+
+  function nav() {
+    const pend = S.state.bookings.filter(b => b.status === 'pending').length;
+    $('nav').innerHTML = VIEWS.map(([k, i, t]) => `<a href="#${k}" ${ui.view === k ? 'aria-current="page"' : ''}><i data-lucide="${i}"></i><span class="t">${t}</span>${k === 'rezervacie' && pend ? `<span class="cnt">${pend}</span>` : ''}</a>`).join('');
+    const m = $('mode'); m.classList.toggle('local', S.state.mode !== 'db');
+    m.lastElementChild.textContent = S.state.mode === 'db' ? 'Zdieľaná databáza (live)' : S.state.mode === 'local' ? 'Lokálne demo dáta' : 'Načítavam…';
+  }
+
+  /* ---------- views ---------- */
+  function overview() {
+    const t = D.today(), bs = S.state.bookings, mStart = t.slice(0, 8) + '01', mEnd = D.key(new Date(+t.slice(0, 4), +t.slice(5, 7), 1));
+    const inMonth = bs.filter(b => b.checkIn >= mStart && b.checkIn < mEnd && b.status !== 'cancelled');
+    const rev = inMonth.reduce((a, b) => a + (b.price?.total || 0), 0);
+    const occ = S.occupiedNights(); let n30 = 0; for (let i = 0; i < 30; i++) if (occ.has(D.add(t, i))) n30++;
+    const arr7 = bs.filter(b => b.status !== 'cancelled' && b.checkIn >= t && b.checkIn <= D.add(t, 7));
+    const pend = bs.filter(b => b.status === 'pending');
+    const net = bs.reduce((a, b) => a + paidNet(b), 0);
+    const ev = [];
+    bs.filter(b => b.status !== 'cancelled').forEach(b => { if (b.checkIn >= t) ev.push([b.checkIn, 'Príchod', b, 'log-in']); if (b.checkOut >= t) ev.push([b.checkOut, 'Odchod', b, 'log-out']); });
+    ev.sort((a, b) => a[0] < b[0] ? -1 : 1);
+    const months = []; for (let i = 0; i < 6; i++) { const d = new Date(+t.slice(0, 4), +t.slice(5, 7) - 1 + i, 1), dn = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); let c = 0; for (let j = 1; j <= dn; j++) if (occ.has(D.key(new Date(d.getFullYear(), d.getMonth(), j)))) c++; months.push([new Intl.DateTimeFormat('sk-SK', { month: 'short' }).format(d), Math.round(c / dn * 100)]); }
+    const recent = [...bs].sort((a, b) => (b.createdAt || '') > (a.createdAt || '') ? 1 : -1).slice(0, 5);
+    return `<div class="top"><h1>Prehľad</h1><button class="btn gold" data-new><i data-lucide="plus"></i>Nová rezervácia</button></div>
+    <div class="kpis">
+      <div class="kpi hl"><small><i data-lucide="euro"></i>Tržby – príchody tento mesiac</small><b>${money(rev, 0)}</b><span>${inMonth.length} rezervácií</span></div>
+      <div class="kpi"><small><i data-lucide="percent"></i>Obsadenosť 30 dní</small><b>${Math.round(n30 / 30 * 100)} %</b><span>${n30} z 30 nocí</span></div>
+      <div class="kpi"><small><i data-lucide="log-in"></i>Príchody do 7 dní</small><b>${arr7.length}</b><span>${arr7[0] ? 'najbližší ' + fd(arr7.sort((a, b) => a.checkIn < b.checkIn ? -1 : 1)[0].checkIn) : 'žiadne'}</span></div>
+      <div class="kpi"><small><i data-lucide="hourglass"></i>Čaká na potvrdenie</small><b>${pend.length}</b><span>Čistý príjem celkom ${money(net, 0)}</span></div>
+    </div>
+    <div class="grid2">
+      <div class="box"><h2>Najbližšie príchody a odchody <a href="#kalendar">Kalendár →</a></h2>${ev.slice(0, 7).map(([k, lab, b, ic]) => `<div class="ev" data-open="${E(b.id)}"><div class="d"><b>${+k.slice(8)}</b><small>${new Intl.DateTimeFormat('sk-SK', { month: 'short' }).format(D.parse(k))}</small></div><div class="w"><b>${lab}: ${gname(b)}</b><small>${E(b.code)} · ${nights(b)} nocí · ${(b.adults || 0) + (b.children || 0)} hostia ${lab === 'Príchod' ? '· príchod ' + E(b.guest?.eta || S.state.settings.checkIn) : '· do ' + S.state.settings.checkOut}</small></div><i data-lucide="${ic}" style="color:var(--muted)"></i></div>`).join('') || '<p class="empty">Nič naplánované.</p>'}</div>
+      <div style="display:grid;gap:16px;align-content:start">
+        <div class="box"><h2>Obsadenosť po mesiacoch</h2><div class="bars">${months.map(([m, p]) => `<div class="bar"><span>${m}</span><div class="t"><i style="width:${p}%"></i></div><b>${p} %</b></div>`).join('')}</div></div>
+        <div class="box"><h2>Posledné rezervácie <a href="#rezervacie">Všetky →</a></h2>${recent.map(b => `<div class="ev" data-open="${E(b.id)}"><div class="w"><b>${gname(b)}</b><small>${E(b.code)} · ${fd(b.checkIn)} – ${fd(b.checkOut)} · ${E(SRC[b.source] || b.source)}</small></div>${badge(eff(b))}</div>`).join('')}</div>
+      </div>
+    </div>`;
+  }
+
+  function list() {
+    const t = D.today(), q = ui.q.toLowerCase();
+    const F = { all: 'Všetky', upcoming: 'Nadchádzajúce', pending: 'Čakajúce', confirmed: 'Potvrdené', completed: 'Ukončené', cancelled: 'Zrušené' };
+    let bs = [...S.state.bookings].sort((a, b) => a.checkIn < b.checkIn ? 1 : -1);
+    if (ui.filter === 'upcoming') bs = bs.filter(b => b.status !== 'cancelled' && b.checkOut > t).reverse();
+    else if (ui.filter !== 'all') bs = bs.filter(b => eff(b) === ui.filter);
+    if (q) bs = bs.filter(b => [b.code, b.guest?.first, b.guest?.last, b.guest?.email, b.guest?.phone].join(' ').toLowerCase().includes(q));
+    return `<div class="top"><h1>Rezervácie</h1><label class="srch"><i data-lucide="search"></i><input id="q" placeholder="Hľadať meno, e-mail, kód…" value="${E(ui.q)}"></label><button class="btn gold" data-new><i data-lucide="plus"></i>Nová</button></div>
+    <div class="chips">${Object.entries(F).map(([k, v]) => `<button data-f="${k}" aria-pressed="${ui.filter === k}">${v}</button>`).join('')}</div>
+    <div class="tw">${bs.length ? `<table class="tbl stack"><thead><tr><th>Kód</th><th>Hosť</th><th>Termín</th><th class="num">Noci</th><th class="num">Hostia</th><th class="num">Suma</th><th>Platba</th><th>Stav</th><th>Zdroj</th></tr></thead><tbody>
+    ${bs.map(b => `<tr data-open="${E(b.id)}"><td><b>${E(b.code)}</b></td><td>${gname(b)}<small>${E(b.guest?.email)}</small></td><td>${fd(b.checkIn)} – ${fd(b.checkOut, { day: 'numeric', month: 'short', year: 'numeric' })}</td><td class="num">${nights(b)}</td><td class="num">${(b.adults || 0) + (b.children || 0)}</td><td class="num">${money(b.price?.total)}</td><td>${badge((b.payment || {}).status || 'unpaid')}</td><td>${badge(eff(b))}</td><td>${E(SRC[b.source] || b.source)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">Žiadne rezervácie pre tento filter.</p>'}</div>`;
+  }
+
+  function calendar() {
+    const m = ui.month, y = m.getFullYear(), mo = m.getMonth(), t = D.today();
+    const start = new Date(y, mo, 1 - ((m.getDay() + 6) % 7));
+    const title = new Intl.DateTimeFormat('sk-SK', { month: 'long', year: 'numeric' }).format(m);
+    const items = S.state.bookings.filter(b => b.status !== 'cancelled').map(b => ({ a: b.checkIn, z: b.checkOut, cls: eff(b), label: (b.guest?.last || '') + ' · ' + nights(b) + 'n', id: b.id }))
+      .concat(S.state.blocks.map(b => ({ a: b.from, z: b.to, cls: 'block', label: '⛔ ' + (b.note || 'Blokované'), block: b.id, lane2: false })));
+    let h = `<div class="top"><h1>Kalendár</h1><button class="btn gold" data-new><i data-lucide="plus"></i>Nová rezervácia</button></div>
+    <div class="cal-h"><h2>${title}</h2><button class="btn ghost sm" data-m="0">Dnes</button><button class="dp-nav" data-m="-1" aria-label="Predchádzajúci"><i data-lucide="arrow-left"></i></button><button class="dp-nav" data-m="1" aria-label="Ďalší"><i data-lucide="arrow-right"></i></button></div>
+    <div class="cal"><div class="dows">${['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'].map(d => `<div>${d}</div>`).join('')}</div>`;
+    for (let w = 0; w < 6; w++) {
+      const ws = new Date(start); ws.setDate(start.getDate() + w * 7); const wsk = D.key(ws), wek = D.add(wsk, 7);
+      if (w > 3 && ws.getMonth() !== mo) break;
+      h += '<div class="wk">';
+      for (let i = 0; i < 7; i++) { const k = D.add(wsk, i), d = D.parse(k); const sel = ui.sel && (k === ui.sel); h += `<div class="cd ${d.getMonth() !== mo ? 'out' : ''} ${k === t ? 'today' : ''} ${sel ? 'sel' : ''}" data-day="${k}"><span>${d.getDate()}</span></div>`; }
+      items.forEach(it => {
+        if (it.z <= wsk || it.a >= wek) return;
+        const a = it.a < wsk ? wsk : it.a, z = it.z > wek ? wek : it.z;
+        const si = D.diff(wsk, a) + (it.a >= wsk ? .5 : 0), ei = D.diff(wsk, z) + (it.z <= wek ? .5 : 0);
+        h += `<div class="seg ${it.cls} ${it.block ? 'lane2' : ''} ${it.a < wsk ? 'cl' : ''} ${it.z > wek ? 'cr' : ''}" style="left:calc(${si / 7 * 100}% + 2px);width:calc(${(ei - si) / 7 * 100}% - 4px)" ${it.id ? `data-open="${E(it.id)}"` : `data-block="${E(it.block)}"`} title="${E(it.label)}">${E(it.label)}</div>`;
+      });
+      h += '</div>';
+    }
+    h += `</div><div class="note2" style="margin-top:14px"><i data-lucide="mouse-pointer-click"></i><span>${ui.sel ? `Začiatok blokovania: <b>${fd(ui.sel)}</b> – kliknite na posledný deň (deň odchodu). <button class="btn ghost sm" data-cancelsel>Zrušiť</button>` : 'Kliknite na dva dni a zablokujete termín (napr. údržba, vlastné užívanie). Kliknutím na pruh otvoríte rezerváciu alebo zrušíte blokovanie.'}</span></div>`;
+    return h;
+  }
+
+  function payments() {
+    const bs = S.state.bookings.filter(b => b.payment && b.payment.status !== 'unpaid').sort((a, b) => (b.payment.paidAt || b.createdAt || '') > (a.payment.paidAt || a.createdAt || '') ? 1 : -1);
+    const gross = bs.reduce((a, b) => a + b.payment.amount, 0), fees = bs.reduce((a, b) => a + (b.payment.fee || 0), 0), refunds = bs.reduce((a, b) => a + (b.payment.refund || 0), 0);
+    const unpaid = S.state.bookings.filter(b => (!b.payment || b.payment.status === 'unpaid') && b.status !== 'cancelled');
+    const s = S.state.settings;
+    return `<div class="top"><h1>Platby</h1></div>
+    <div class="kpis"><div class="kpi hl"><small>Prijaté (brutto)</small><b>${money(gross, 0)}</b><span>${bs.length} platieb</span></div><div class="kpi"><small>Poplatky Stripe (odhad)</small><b>${money(fees)}</b><span>${s.stripePct} % + ${money(s.stripeFixed)} / platba</span></div><div class="kpi"><small>Refundácie</small><b>${money(refunds)}</b><span>poplatok sa pri refunde nevracia</span></div><div class="kpi"><small>Čistý príjem</small><b>${money(gross - fees - refunds, 0)}</b><span>${unpaid.length} rezervácií nezaplatených</span></div></div>
+    <div class="tw" style="margin-bottom:16px">${bs.length ? `<table class="tbl stack"><thead><tr><th>Dátum</th><th>Rezervácia</th><th>Hosť</th><th class="num">Brutto</th><th class="num">Poplatok</th><th class="num">Refund</th><th class="num">Netto</th><th>Stav</th><th>Stripe ID</th></tr></thead><tbody>${bs.map(b => `<tr data-open="${E(b.id)}"><td>${b.payment.paidAt ? fdt(b.payment.paidAt) : '–'}</td><td><b>${E(b.code)}</b></td><td>${gname(b)}</td><td class="num">${money(b.payment.amount)}</td><td class="num">−${money(b.payment.fee || 0)}</td><td class="num">${b.payment.refund ? '−' + money(b.payment.refund) : '–'}</td><td class="num"><b>${money(paidNet(b))}</b></td><td>${badge(b.payment.status)}</td><td><small>${E(b.payment.ref || '–')}</small></td></tr>`).join('')}</tbody></table>` : '<p class="empty">Zatiaľ žiadne platby.</p>'}</div>
+    <div class="grid2"><div class="box"><h2>Ako to bude fungovať so Stripe</h2><ol style="margin:0;padding-left:20px;display:grid;gap:8px">
+      <li>Hosť klikne na <b>Zaplatiť</b> → Cloudflare Worker vytvorí <b>Stripe Checkout Session</b> a presmeruje ho na platobnú stránku Stripe.</li>
+      <li>Po zaplatení Stripe pošle webhook <code>checkout.session.completed</code> → rezervácia sa označí ako zaplatená a potvrdená.</li>
+      <li>Zrušenie s refundom volá <b>Refund API</b> – peniaze sa vrátia na kartu hosťa (pôvodný poplatok Stripe nevracia).</li>
+      <li>Výplaty na váš bankový účet idú automaticky podľa nastavenia v Stripe.</li></ol></div>
+      <div class="box"><h2>Poplatky Stripe pre slovenský účet</h2><div class="bars" style="gap:12px">
+        <div class="ev" style="cursor:default"><div class="w"><b>Štandardné karty z EHP</b><small>väčšina hostí z EÚ</small></div><b>1,5 % + 0,25 €</b></div>
+        <div class="ev" style="cursor:default"><div class="w"><b>Karty z Veľkej Británie</b></div><b>2,5 % + 0,25 €</b></div>
+        <div class="ev" style="cursor:default"><div class="w"><b>Checkout / Payment Links</b><small>bez mesačného poplatku</small></div><b>v cene</b></div>
+        <div class="ev" style="cursor:default"><div class="w"><b>Príklad: 3 noci za ${money(3 * s.nightly + s.cleaning, 0)}</b><small>štandardná karta z EHP</small></div><b>${money(S.stripeFee(3 * s.nightly + s.cleaning))}</b></div>
+      </div><p class="note" style="margin:10px 0 0">Podľa stripe.com/sk/pricing (december 2026). Karty mimo EHP, prémiové karty a prevod meny sú drahšie – presné sadzby vidíte v Stripe dashboarde.</p></div></div>`;
+  }
+
+  function settings() {
+    const s = S.state.settings;
+    const f = (k, l, type = 'number', step = '1', suf = '') => `<div class="fld"><label for="s_${k}">${l}${suf ? ` <span class="note">(${suf})</span>` : ''}</label><input id="s_${k}" name="${k}" type="${type}" step="${step}" value="${E(s[k])}"></div>`;
+    return `<div class="top"><h1>Nastavenia</h1></div>
+    <form id="sf" class="box" style="display:grid;gap:24px">
+      <div><h2>Ceny</h2><div class="fg">${f('nightly', 'Cena za noc (Ne–Št)', 'number', '1', '€')}${f('weekend', 'Cena za noc (Pi–So)', 'number', '1', '€')}${f('cleaning', 'Upratovanie', 'number', '1', '€ / pobyt')}${f('cityTax', 'Miestna daň', 'number', '0.1', '€ / os. / noc')}</div><p class="note">Sadzbu miestnej dane z ubytovania si overte podľa aktuálneho VZN Bratislavy – tu je len ukážková hodnota.</p></div>
+      <div><h2>Pobyt</h2><div class="fg">${f('minNights', 'Minimálny počet nocí')}${f('maxGuests', 'Max. hostí')}${f('checkIn', 'Check-in od', 'time')}${f('checkOut', 'Check-out do', 'time')}${f('freeCancelDays', 'Bezplatné zrušenie', 'number', '1', 'dní pred príchodom')}</div>
+        <label class="opt" style="margin-top:14px"><input type="checkbox" name="instant" id="s_instant" ${s.instant ? 'checked' : ''}><span><b>Okamžitá rezervácia</b><br><span class="note">Po zaplatení je rezervácia hneď potvrdená. Ak vypnete, čaká na vaše potvrdenie.</span></span></label></div>
+      <div><h2>Stripe (na odhad poplatkov)</h2><div class="fg">${f('stripePct', 'Percento', 'number', '0.1', '%')}${f('stripeFixed', 'Fixná časť', 'number', '0.01', '€')}</div></div>
+      <div class="acts"><button class="btn navy" type="submit"><i data-lucide="save"></i>Uložiť nastavenia</button></div>
+    </form>
+    <div class="box" style="margin-top:16px"><h2>Dáta</h2><p style="margin-top:0">Režim: <b>${S.state.mode === 'db' ? 'zdieľaná databáza artefaktu – rezervácie vidíte na všetkých zariadeniach' : 'lokálne demo dáta v tomto prehliadači'}</b>.</p>${S.state.mode === 'local' ? '<button class="btn ghost" id="reset"><i data-lucide="rotate-ccw"></i>Obnoviť demo dáta</button>' : '<p class="note">Na Cloudflare tieto dáta prejdú do D1 databázy, prístup chránený prihlásením.</p>'}</div>`;
+  }
+
+  /* ---------- drawer ---------- */
+  function drawer(id) {
+    const b = S.state.bookings.find(x => x.id === id); const dr = $('drawer');
+    if (!b) { closeDrawer(); return; }
+    ui.open = id;
+    const p = b.payment || { status: 'unpaid' }, pr = b.price || {}, st = eff(b), g = b.guest || {};
+    dr.innerHTML = `<button class="x" data-closedr aria-label="Zavrieť"><i data-lucide="x"></i></button>
+      <span class="note">${E(b.code)} · ${E(SRC[b.source] || b.source)}</span><h2>${gname(b)}</h2><div style="display:flex;gap:6px;margin:10px 0 18px">${badge(st)}${badge(p.status)}</div>
+      <div class="acts" style="margin-bottom:18px">
+        ${b.status === 'pending' ? '<button class="btn navy sm" data-act="confirm"><i data-lucide="check"></i>Potvrdiť</button>' : ''}
+        ${p.status === 'unpaid' && b.status !== 'cancelled' ? '<button class="btn ghost sm" data-act="paid"><i data-lucide="banknote"></i>Označiť ako zaplatené</button>' : ''}
+        ${b.status !== 'cancelled' && st !== 'completed' ? '<button class="btn red sm" data-act="cancel"><i data-lucide="ban"></i>Zrušiť rezerváciu</button>' : ''}
+        ${g.email ? `<button class="btn ghost sm" data-copy="${E(g.email)}"><i data-lucide="copy"></i>Kopírovať e-mail</button>` : ''}
+      </div>
+      <div class="sect"><h3>Pobyt</h3><dl class="dl"><dt>Príchod</dt><dd>${fd(b.checkIn, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })} od ${E(S.state.settings.checkIn)}</dd><dt>Odchod</dt><dd>${fd(b.checkOut, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })} do ${E(S.state.settings.checkOut)}</dd><dt>Noci</dt><dd>${nights(b)}</dd><dt>Hostia</dt><dd>${b.adults || 0} dospelí${b.children ? ', ' + b.children + ' deti' : ''}${b.infants ? ', ' + b.infants + ' bábätká' : ''}</dd>${g.eta ? `<dt>Príchod o</dt><dd>${E(g.eta)}</dd>` : ''}</dl></div>
+      <div class="sect"><h3>Hosť</h3><dl class="dl"><dt>E-mail</dt><dd>${E(g.email || '–')}</dd><dt>Telefón</dt><dd>${E(g.phone || '–')}</dd><dt>Krajina</dt><dd>${E(g.country || '–')}</dd>${g.note ? `<dt>Správa</dt><dd>${E(g.note)}</dd>` : ''}${b.cancelReason ? `<dt>Dôvod zrušenia</dt><dd>${E(b.cancelReason)}</dd>` : ''}</dl></div>
+      <div class="sect"><h3>Cena a platba</h3><dl class="dl"><dt>Ubytovanie</dt><dd>${money(pr.lodging)}</dd><dt>Upratovanie</dt><dd>${money(pr.cleaning)}</dd><dt>Miestna daň</dt><dd>${money(pr.tax)}</dd><dt><b>Spolu</b></dt><dd><b>${money(pr.total)}</b></dd>
+        <dt>Zaplatené</dt><dd>${money(p.amount || 0)}${p.paidAt ? ' · ' + fdt(p.paidAt) : ''}</dd><dt>Poplatok Stripe</dt><dd>${p.fee ? '−' + money(p.fee) : '–'}</dd>${p.refund ? `<dt>Refund</dt><dd>−${money(p.refund)}</dd>` : ''}<dt>Netto</dt><dd><b>${money(paidNet(b))}</b></dd>${p.ref ? `<dt>Stripe ID</dt><dd><small>${E(p.ref)}</small></dd>` : ''}</dl></div>
+      <div class="sect"><h3>Interná poznámka</h3><div class="fld"><textarea id="inote" rows="3" placeholder="Viditeľná len v admine">${E(b.note || '')}</textarea></div><button class="btn ghost sm" data-act="note" style="margin-top:8px"><i data-lucide="save"></i>Uložiť poznámku</button></div>
+      <div class="sect"><h3>História</h3><ul class="hist">${(b.history || [{ at: b.createdAt, what: 'created' }]).filter(x => x.at).map(x => `<li><span>${fdt(x.at)}</span>${E(HIST[x.what] || x.what)}</li>`).join('')}</ul></div>`;
+    dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); $('scrim').classList.add('open'); VY.icons();
+  }
+  function closeDrawer() { ui.open = null; $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden', 'true'); $('scrim').classList.remove('open'); }
+
+  /* ---------- modals ---------- */
+  const modal = h => { $('msheet').innerHTML = `<button class="x" data-closem aria-label="Zavrieť"><i data-lucide="x"></i></button>` + h; $('modal').classList.add('open'); VY.icons(); };
+  const closeModal = () => { $('modal').classList.remove('open'); render(); };
+  function cancelModal(b) {
+    const p = b.payment || {}, paid = p.status === 'paid' ? p.amount : 0, free = (b.price?.freeCancelUntil || b.checkIn) >= D.today();
+    modal(`<h2 class="h m" style="margin-bottom:6px"><b>Zrušiť rezerváciu</b></h2><p class="note" style="margin-top:0">${E(b.code)} · ${gname(b)} · ${fd(b.checkIn)} – ${fd(b.checkOut)}</p>
+      <div class="fld" style="margin:18px 0"><label for="cr">Dôvod</label><select id="cr"><option>Žiadosť hosťa</option><option>Neuhradená platba</option><option>Technický problém v apartmáne</option><option>Iný dôvod</option></select></div>
+      ${paid ? `<div style="display:grid;gap:8px"><label class="opt"><input type="radio" name="rf" value="full" ${free ? 'checked' : ''}><span><b>Plná refundácia – ${money(paid)}</b><br><span class="note">${free ? 'Hosť ruší v bezplatnej lehote.' : 'Nad rámec storno podmienok.'}</span></span></label>
+      <label class="opt"><input type="radio" name="rf" value="half" ${free ? '' : 'checked'}><span><b>50 % – ${money(paid / 2)}</b><br><span class="note">Po uplynutí bezplatnej lehoty.</span></span></label>
+      <label class="opt"><input type="radio" name="rf" value="none"><span><b>Bez refundácie</b></span></label></div><p class="note">V ostrej verzii sa refund pošle cez Stripe Refund API. Poplatok Stripe (${money(p.fee || 0)}) sa nevracia.</p>` : '<p class="note">Rezervácia nebola zaplatená – nič sa nevracia.</p>'}
+      <div class="acts" style="margin-top:20px"><button class="btn ghost" data-closem>Späť</button><button class="btn red" id="doCancel"><i data-lucide="ban"></i>Zrušiť rezerváciu</button></div>`);
+    $('doCancel').onclick = async () => {
+      const rf = (document.querySelector('[name=rf]:checked') || {}).value || 'none';
+      const refund = rf === 'full' ? paid : rf === 'half' ? +(paid / 2).toFixed(2) : 0;
+      const pay = { ...(b.payment || {}) }; if (refund) { pay.refund = refund; pay.status = refund >= paid ? 'refunded' : 'partially_refunded'; pay.refundedAt = new Date().toISOString(); }
+      await S.updateBooking(b.id, { status: 'cancelled', cancelReason: $('cr').value, payment: pay }, 'cancelled');
+      closeModal(); toast('Rezervácia zrušená' + (refund ? ' · refund ' + money(refund) : ''));
+    };
+  }
+  function newModal() {
+    const g = { adults: 2, children: 0, infants: 0 }; let ci = null, co = null;
+    modal(`<h2 class="h m" style="margin-bottom:16px"><b>Nová rezervácia</b></h2><div id="ndp"></div><div id="ngs" style="margin-top:10px"></div>
+      <div class="fg" style="margin-top:14px"><div class="fld"><label for="n1">Meno</label><input id="n1"></div><div class="fld"><label for="n2">Priezvisko</label><input id="n2"></div><div class="fld"><label for="n3">E-mail</label><input id="n3" type="email"></div><div class="fld"><label for="n4">Telefón</label><input id="n4" type="tel"></div>
+      <div class="fld"><label for="n5">Zdroj</label><select id="n5"><option value="manual">Manuálne</option><option value="phone">Telefón</option><option value="airbnb">Airbnb</option><option value="booking">Booking.com</option></select></div><div class="fld"><label for="n6">Platba</label><select id="n6"><option value="unpaid">Nezaplatené</option><option value="paid">Zaplatené (mimo Stripe)</option></select></div></div>
+      <p class="dp-msg err" id="nerr"></p><div class="acts"><button class="btn ghost" data-closem>Zrušiť</button><button class="btn navy" id="nsave"><i data-lucide="check"></i>Vytvoriť rezerváciu</button></div>`);
+    new VY.DatePicker($('ndp'), { months: 2, onChange(a, b) { ci = a; co = b; } });
+    VY.guests($('ngs'), g);
+    $('nsave').onclick = async () => {
+      if (!ci || !co) { $('nerr').textContent = 'Vyberte termín.'; return; }
+      if (!$('n2').value.trim()) { $('nerr').textContent = 'Zadajte aspoň priezvisko.'; return; }
+      const q = S.quote(ci, co, g), paid = $('n6').value === 'paid';
+      try {
+        const b = await S.createBooking({ checkIn: ci, checkOut: co, ...g, status: 'confirmed', source: $('n5').value, price: q, guest: { first: $('n1').value.trim(), last: $('n2').value.trim(), email: $('n3').value.trim(), phone: $('n4').value.trim() }, payment: paid ? { status: 'paid', amount: q.total, fee: 0, paidAt: new Date().toISOString(), method: 'other' } : { status: 'unpaid', amount: 0, fee: 0 } });
+        closeModal(); toast('Rezervácia ' + b.code + ' vytvorená');
+      } catch (e) { $('nerr').textContent = e.message === 'taken' ? 'Termín je obsadený.' : 'Chyba: ' + (e.message || e.code); }
+    };
+  }
+
+  /* ---------- render + events ---------- */
+  function render() {
+    nav();
+    const m = $('main'), fx = document.activeElement && document.activeElement.id === 'q';
+    if (!S.state.ready) { m.innerHTML = '<p class="empty">Načítavam dáta…</p>'; return; }
+    m.innerHTML = ({ prehlad: overview, rezervacie: list, kalendar: calendar, platby: payments, nastavenia: settings }[ui.view] || overview)();
+    VY.icons();
+    if (fx) { const q = $('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+    if (ui.open) drawer(ui.open);
+  }
+  function route() { const h = location.hash.slice(1); ui.view = VIEWS.some(v => v[0] === h) ? h : 'prehlad'; render(); }
+  addEventListener('hashchange', route);
+
+  document.addEventListener('click', async e => {
+    const t = e.target;
+    const o = t.closest('[data-open]'); if (o) { drawer(o.dataset.open); return; }
+    if (t.closest('[data-closedr]') || t === $('scrim')) { closeDrawer(); return; }
+    if (t.closest('[data-closem]') || t === $('modal')) { closeModal(); return; }
+    if (t.closest('[data-new]')) { newModal(); return; }
+    const f = t.closest('[data-f]'); if (f) { ui.filter = f.dataset.f; render(); return; }
+    const mm = t.closest('[data-m]'); if (mm) { const d = +mm.dataset.m; ui.month = d === 0 ? new Date(new Date().getFullYear(), new Date().getMonth(), 1) : new Date(ui.month.getFullYear(), ui.month.getMonth() + d, 1); render(); return; }
+    if (t.closest('[data-cancelsel]')) { ui.sel = null; render(); return; }
+    const bl = t.closest('[data-block]'); if (bl) { const b = S.state.blocks.find(x => x.id === bl.dataset.block); modal(`<h2 class="h m"><b>Blokovaný termín</b></h2><p>${fd(b.from)} – ${fd(b.to)} · ${E(b.note || '')}</p><div class="acts"><button class="btn ghost" data-closem>Späť</button><button class="btn red" id="unb"><i data-lucide="trash-2"></i>Odblokovať</button></div>`); $('unb').onclick = async () => { await S.removeBlock(b.id); closeModal(); toast('Termín odblokovaný'); }; return; }
+    const day = t.closest('[data-day]');
+    if (day) {
+      const k = day.dataset.day;
+      if (!ui.sel) { if (k < D.today()) return; ui.sel = k; render(); return; }
+      let a = ui.sel, z = k; if (z <= a) { ui.sel = k; render(); return; }
+      if (!S.rangeFree(a, z)) { toast('V termíne je rezervácia alebo blokovanie'); ui.sel = null; render(); return; }
+      ui.sel = null;
+      modal(`<h2 class="h m"><b>Zablokovať termín</b></h2><p>${fd(a)} – ${fd(z)} (${D.diff(a, z)} nocí)</p><div class="fld"><label for="bn">Poznámka</label><input id="bn" value="Údržba"></div><div class="acts" style="margin-top:16px"><button class="btn ghost" data-closem>Zrušiť</button><button class="btn navy" id="dob"><i data-lucide="lock"></i>Zablokovať</button></div>`);
+      $('dob').onclick = async () => { await S.addBlock(a, z, $('bn').value.trim()); closeModal(); toast('Termín zablokovaný'); };
+      render(); return;
+    }
+    const act = t.closest('[data-act]');
+    if (act && ui.open) {
+      const b = S.state.bookings.find(x => x.id === ui.open); const a = act.dataset.act;
+      if (a === 'confirm') { await S.updateBooking(b.id, { status: 'confirmed' }, 'confirmed'); toast('Rezervácia potvrdená'); }
+      if (a === 'paid') { await S.updateBooking(b.id, { payment: { status: 'paid', amount: b.price.total, fee: 0, paidAt: new Date().toISOString(), method: 'other' } }, 'paid'); toast('Označené ako zaplatené'); }
+      if (a === 'cancel') cancelModal(b);
+      if (a === 'note') { await S.updateBooking(b.id, { note: $('inote').value }, 'note'); toast('Poznámka uložená'); }
+      return;
+    }
+    const cp = t.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); toast('E-mail skopírovaný'); } catch (er) { toast(cp.dataset.copy); } return; }
+    if (t.closest('#reset')) { S.resetLocal(); toast('Demo dáta obnovené'); }
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'q') { ui.q = e.target.value; render(); } });
+  document.addEventListener('submit', async e => {
+    if (e.target.id !== 'sf') return; e.preventDefault();
+    const fdata = {}; e.target.querySelectorAll('input').forEach(i => { if (i.type === 'checkbox') fdata[i.name] = i.checked; else fdata[i.name] = i.type === 'number' ? +i.value : i.value; });
+    await S.saveSettings(fdata); toast('Nastavenia uložené');
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeDrawer(); } });
+
+  S.subscribe(() => { const a = document.activeElement; if (a && (($('modal').classList.contains('open') && $('modal').contains(a)) || a.closest('#sf') || a.id === 'inote')) nav(); else render(); });
+  route();
+  S.init();
+}
+</script>
+</body>
+</html>

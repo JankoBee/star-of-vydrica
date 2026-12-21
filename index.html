@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star of Vydrica</title>
+<meta name="claude:search" content="Website concept for short-term rental of an apartment in the Vydrica riverside quarter in Bratislava, with online booking. Guests browse the apartment, amenities and location, pick dates in a calendar that shows booked nights and continue to a booking page. Navy and yellow brand, large rounded photos, smooth scroll animations, like a boutique holiday-rental site. Includes a separate admin dashboard for the landlord.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<style>
+.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px var(--pad) 40px;overflow:hidden}
+.hero-line{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line-2);transform-origin:top}
+.orb{position:relative;width:clamp(180px,22vw,300px);aspect-ratio:1;border-radius:50%;overflow:hidden;margin-bottom:clamp(18px,3vw,32px);box-shadow:0 30px 60px -30px rgba(5,30,45,.5);z-index:1;animation:orbIn 1.4s cubic-bezier(.16,1,.3,1) .2s both}
+@keyframes orbIn{from{transform:scale(0) rotate(-20deg)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.orb{animation:none}}
+.orb img{width:100%;height:100%;object-fit:cover;transform:scale(1.4)}
+.hero h1{position:relative;z-index:1;font-size:clamp(39px,8.25vw,132px);line-height:.92;margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 .22em}
+.hero h1 b{display:inline;font-weight:800;text-transform:uppercase;letter-spacing:-.04em;color:var(--navy)}
+.hero h1 .brace{font-weight:300;letter-spacing:-.03em}
+.hero p{position:relative;z-index:1;max-width:560px;margin:22px auto 0;color:var(--muted);font-size:clamp(16px,1.4vw,19px);background:var(--white);padding:4px 8px;border-radius:12px}
+.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:var(--white);border:1px solid var(--line-2);display:grid;place-items:center;color:var(--navy);z-index:1}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line-2);border-radius:999px;background:#fff;margin-top:-10px;position:relative;z-index:2}
+.stats div{display:flex;flex-direction:column;align-items:center;padding:20px 8px;border-left:1px solid var(--line-2)}
+.stats div:first-child{border-left:0}
+.stats b{font-size:clamp(28px,3vw,42px);font-weight:700;color:var(--navy);line-height:1}
+.stats span{font-size:14px;color:var(--muted)}
+@media(max-width:640px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));border-radius:var(--r-lg)}.stats div:nth-child(4){border-left:0}.stats div:nth-child(n+4){border-top:1px solid var(--line-2)}}
+</style>
+<main>
+<section class="hero" id="top">
+  <div class="hero-line"></div>
+  <div class="orb" data-cursor="Vydrica"><img src="assets/img/living.svg" alt="Living room with a view of the river and the castle (illustration)"></div>
+  <h1><b data-split="chars" data-now>Vydrica.</b><span class="brace" data-split="chars" data-now data-i18n="hero.brace">{riverside}</span></h1>
+  <p data-i18n="hero.sub" data-reveal=".9" data-now>A two-bedroom riverside apartment beneath Bratislava Castle – the Old Town a short walk away, the Danube right outside.</p>
+  <a href="#stay" class="scroll-hint" aria-label="Scroll"><i data-lucide="arrow-down"></i></a>
+</section>
+
+<div class="wrap">
+  <div class="stats" data-stagger>
+    <div><b data-count="4">4</b><span data-i18n="st.guests">guests</span></div>
+    <div><b data-count="2">2</b><span data-i18n="st.bedrooms">bedrooms</span></div>
+    <div><b data-count="3">3</b><span data-i18n="st.beds">beds</span></div>
+    <div><b data-count="1">1</b><span data-i18n="st.baths">bathroom</span></div>
+    <div><b data-count="78">78</b><span data-i18n="st.size">m²</span></div>
+  </div>
+</div>
+
+<style>
+.gal{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;height:clamp(420px,58vw,720px);margin-top:16px}
+.gal .ph{border-radius:var(--r-md);cursor:pointer}
+.gal .ph:first-child{grid-row:1/3}
+.gal .ph img{transition:transform 1.2s var(--ease)}
+.gal .ph:hover img{transform:scale(1.05)}
+.gal .vp{position:absolute;left:20px;bottom:20px;z-index:2}
+@media(max-width:700px){.gal{grid-template-columns:1fr 1fr;grid-template-rows:2fr 1fr 1fr;height:640px}.gal .ph:first-child{grid-column:1/-1;grid-row:auto}}
+</style>
+<section class="wrap" id="stay">
+  <div class="gal">
+    <div class="ph" data-clip data-cursor="View" data-cursor-t="g.view" data-g="0"><img src="assets/img/living.svg" alt="Living room" data-parallax style="height:116%"><button type="button" class="btn light vp" data-g="0"><i data-lucide="images"></i><span data-i18n="g.view">View photos</span></button></div>
+    <div class="ph" data-clip data-cursor="View" data-cursor-t="g.view" data-g="1"><img src="assets/img/bedroom.svg" alt="Bedroom"></div>
+    <div class="ph" data-clip data-cursor="View" data-cursor-t="g.view" data-g="2"><img src="assets/img/kitchen.svg" alt="Kitchen"></div>
+    <div class="ph" data-clip data-cursor="View" data-cursor-t="g.view" data-g="3"><img src="assets/img/bathroom.svg" alt="Bathroom"></div>
+    <div class="ph" data-clip data-cursor="View" data-cursor-t="g.view" data-g="4"><img src="assets/img/night.svg" alt="Loggia at night"></div>
+  </div>
+  <p class="note" style="margin:10px 4px 0" data-i18n="g.sample">Illustrations – real photos coming soon</p>
+</section>
+
+<style>
+.comfort{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(32px,6vw,96px);align-items:start}
+.comfort .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;font-size:18px;line-height:1.7}
+.comfort .cols p{margin:0 0 18px}
+@media(max-width:860px){.comfort,.comfort .cols{grid-template-columns:1fr}}
+</style>
+<section class="sec wrap">
+  <div class="comfort">
+    <h2 class="h l" data-split><span data-i18n="c.h1">Riverside</span> <b data-i18n="c.h2">calm</b></h2>
+    <div class="cols">
+      <div data-reveal><p data-i18n="c.p1"></p><p data-i18n="c.p2"></p></div>
+      <div data-reveal=".15"><p data-i18n="c.p3"></p><p data-i18n="c.p4"></p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.direct{display:flex;align-items:center;gap:18px;padding:18px 22px;border-radius:var(--r-md);border:1px solid var(--line-2);background:#fff}
+.direct .ic{width:56px;height:56px;border-radius:50%;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy);flex:none}
+.direct b{display:block;color:var(--navy)}
+.direct small{color:var(--muted)}
+.direct .bdg{margin-left:auto;padding:6px 12px;border-radius:999px;background:var(--navy);color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+.hl{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin:22px 0;padding:20px 22px;border-radius:var(--r-md);border:1px solid var(--line-2);background:#fff}
+.hl li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+.hl li .lucide{color:var(--navy);width:20px;height:20px}
+.hl{list-style:none}
+.map{position:relative;border-radius:var(--r-lg);overflow:hidden;background:#e9eef1;min-height:440px}
+.map svg{width:100%;height:100%;position:absolute;inset:0}
+.map .pin{position:absolute;left:46%;top:47%;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.map .pin b{background:var(--navy);color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;white-space:nowrap;box-shadow:0 10px 30px -10px rgba(5,30,45,.6)}
+.map .pin i{width:16px;height:16px;border-radius:50%;background:var(--gold);border:3px solid #fff;margin-top:6px;box-shadow:0 0 0 8px rgba(243,182,43,.3);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 16px rgba(243,182,43,0)}}
+@media(max-width:860px){.feat{grid-template-columns:1fr}.hl{grid-template-columns:1fr}}
+</style>
+<section class="sec wrap paper-in" style="padding-top:0">
+  <div class="feat">
+    <div data-reveal>
+      <div class="direct"><span class="ic"><i data-lucide="key-round"></i></span><div><b data-i18n="d.t">Direct booking</b><small data-i18n="d.p">Book with the owner – no platform fees</small></div><span class="bdg" data-i18n="d.b">Best rate</span></div>
+      <ul class="hl" id="hl"></ul>
+      <button type="button" class="btn ghost" id="amBtn" data-cursor="Open"><i data-lucide="list"></i><span class="roll roll-t" data-i18n="am.all"><span data-t="View all amenities">View all amenities</span></span></button>
+    </div>
+    <div class="map" data-reveal=".1" aria-label="Map of the area (illustration)">
+      <svg viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="600" height="520" fill="#eef1f3"/>
+        <g stroke="#dfe5ea" stroke-width="10" fill="none" stroke-linecap="round"><path d="M300 0 L330 250"/><path d="M380 0 L420 250"/><path d="M200 120 H600"/><path d="M220 190 H600"/><path d="M460 0 L520 250"/></g>
+        <path d="M0 300 C120 270 220 280 330 300 C440 320 520 300 600 280 L600 400 C500 420 420 420 320 400 C220 380 120 380 0 410Z" fill="#a9c4d6"/>
+        <path d="M0 410 C120 380 220 380 320 400 C420 420 500 420 600 400 V520 H0Z" fill="#dfe8dc"/>
+        <g fill="#c9dcc5"><circle cx="160" cy="460" r="40"/><circle cx="230" cy="470" r="30"/><circle cx="110" cy="480" r="26"/></g>
+        <path d="M60 230 C80 150 170 120 230 160 C260 180 250 250 220 270 L70 270Z" fill="#d9e3d3"/>
+        <rect x="120" y="172" width="70" height="40" rx="6" fill="#fff" stroke="#194163" stroke-width="2"/>
+        <g fill="#194163"><rect x="114" y="166" width="12" height="12" rx="3"/><rect x="184" y="166" width="12" height="12" rx="3"/></g>
+        <path d="M300 230 L300 470" stroke="#5c6b7a" stroke-width="5"/>
+        <path d="M300 262 L250 280 M300 262 L350 280" stroke="#5c6b7a" stroke-width="2"/>
+        <ellipse cx="300" cy="252" rx="22" ry="7" fill="#194163"/>
+        <rect x="520" y="220" width="70" height="50" rx="10" fill="#fff" stroke="#194163" stroke-width="2"/>
+        <g font-family="Figtree,sans-serif" font-size="14" font-weight="600" fill="#194163">
+          <text x="95" y="236">Bratislava Castle</text><text x="390" y="150">Old Town</text><text x="316" y="246" font-size="12">Most SNP</text><text x="510" y="292" font-size="12">Eurovea</text><text x="120" y="440" font-size="12">Sad Janka Kráľa</text>
+          <text x="40" y="350" font-size="13" font-style="italic" fill="#3a6787">Danube</text>
+        </g>
+      </svg>
+      <div class="pin"><b>Vydrica</b><i></i></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+.book{background:var(--deep);color:#fff;border-radius:var(--r-xl) var(--r-xl) 0 0;padding-block:clamp(64px,9vw,120px)}
+.book .h{color:#fff}
+.book .h b{color:#fff}
+.book .bbar{margin-top:clamp(28px,4vw,48px);box-shadow:none}
+.res{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px 24px;padding:22px 26px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.res .sum{display:flex;align-items:center;gap:18px}
+.res .sum .ph{width:92px;height:72px;border-radius:16px;flex:none}
+.res small{display:block;color:rgba(255,255,255,.6);font-size:13px}
+.res .tot{font-size:clamp(28px,3vw,40px);font-weight:700;line-height:1.1;color:#fff}
+.res .ok{color:var(--gold);font-size:13px;display:flex;align-items:center;gap:6px;margin-top:4px}
+.res .actions{display:flex;align-items:center;gap:18px}
+@media(max-width:700px){.res{grid-template-columns:1fr}}
+</style>
+<section class="book" id="book">
+  <div class="wrap">
+    <h2 class="h l" data-split><span data-i18n="bk.h1">Book</span> <b data-i18n="bk.h2">your stay</b></h2>
+    <div id="bbar"></div>
+    <div class="res" id="res" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>
+.rooms{background:var(--deep);color:#fff;padding-bottom:clamp(72px,10vw,140px)}
+.rooms-h{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:28px}
+.rooms .h,.rooms .h b{color:#fff}
+.rnav{display:flex;gap:10px}
+.rnav button{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.3);display:grid;place-items:center}
+.rnav button:hover{background:#fff;color:var(--deep)}
+.track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:var(--pad);scrollbar-width:none;scroll-padding-inline:var(--pad)}
+.track::-webkit-scrollbar{display:none}
+.room{flex:0 0 min(440px,82vw);scroll-snap-align:start}
+.room .ph{aspect-ratio:4/3.2;border-radius:var(--r-lg)}
+.room h3{margin:18px 0 4px;font-size:24px;font-weight:700}
+.room p{margin:0;color:rgba(255,255,255,.7)}
+.room .n{color:var(--gold);font-size:14px;font-weight:600}
+</style>
+<section class="rooms">
+  <div class="wrap rooms-h">
+    <h2 class="h l" data-split><span data-i18n="rm.h1">The</span> <b data-i18n="rm.h2">rooms</b></h2>
+    <div class="rnav"><button type="button" data-d="-1" aria-label="Previous"><i data-lucide="arrow-left"></i></button><button type="button" data-d="1" aria-label="Next"><i data-lucide="arrow-right"></i></button></div>
+  </div>
+  <div class="track" id="track" tabindex="0"></div>
+</section>
+
+<style>
+.wide{height:220vh;background:var(--deep)}
+.wide-in{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden}
+.wide .frame{position:absolute;inset:0;margin:auto;width:40%;height:56%;overflow:hidden;border-radius:300px}
+.wide .frame img{width:100%;height:100%;object-fit:cover;transform:scale(1.3)}
+.wide .frame::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,30,45,.15),rgba(5,30,45,.45))}
+.wide h2{position:relative;z-index:2;color:#fff;text-align:center;text-shadow:0 10px 40px rgba(5,30,45,.5)}
+.wide .h b{color:#fff}
+</style>
+<section class="wide" id="wide">
+  <div class="wide-in">
+    <div class="frame"><img src="assets/img/exterior.svg" alt="Vydrica quarter by the Danube with the castle (illustration)"></div>
+    <h2 class="h xl"><span data-i18n="wide.h1">Live</span> <b data-i18n="wide.h2">by the river</b></h2>
+  </div>
+</section>
+
+<style>
+.loc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center}
+.loc .ph{aspect-ratio:4/5}
+.loc p{font-size:19px;color:var(--muted);max-width:520px}
+.biglink{display:inline-flex;align-items:center;gap:16px;margin-top:20px;font-size:clamp(28px,3.4vw,48px);font-weight:800;text-transform:uppercase;color:var(--navy);letter-spacing:-.02em}
+.biglink .c{width:64px;height:64px;border-radius:50%;background:var(--gold);display:grid;place-items:center;transition:transform .5s var(--ease)}
+.biglink:hover .c{transform:rotate(-45deg)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:clamp(48px,7vw,96px)}
+.rules div{padding:22px;border-radius:var(--r-md);background:var(--paper);display:flex;flex-direction:column;gap:10px}
+.rules .lucide{color:var(--navy);width:26px;height:26px}
+.rules b{color:var(--navy);font-size:18px}
+.rules small{color:var(--muted)}
+@media(max-width:860px){.loc{grid-template-columns:1fr}.loc .ph{aspect-ratio:4/3}}
+</style>
+<section class="sec wrap">
+  <div class="loc">
+    <div class="ph" data-clip><img src="assets/img/night.svg" alt="Night view of the Danube and the bridge (illustration)" data-parallax style="height:116%"></div>
+    <div>
+      <h2 class="h l" data-split><span data-i18n="loc.h1">Steps from</span> <b data-i18n="loc.h2">the old town</b></h2>
+      <p data-i18n="loc.p" data-reveal></p>
+      <a class="biglink" href="experience.html" data-cursor="Explore"><span class="roll roll-t" data-i18n="loc.more"><span data-t="Explore the area">Explore the area</span></span><span class="c"><i data-lucide="arrow-right"></i></span></a>
+    </div>
+  </div>
+  <h3 class="h m" style="margin-top:clamp(56px,8vw,110px)" data-split><b data-i18n="rules.h">Good to know</b></h3>
+  <div class="rules" id="rules" data-stagger></div>
+</section>
+
+<footer data-ftr></footer>
+
+<div class="modal" id="amModal" role="dialog" aria-modal="true" aria-labelledby="amT"><div class="sheet"><button type="button" class="x" data-close aria-label="Close"><i data-lucide="x"></i></button><h2 class="h m" id="amT"><b data-i18n="am.title">Amenities</b></h2><div id="amList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 40px;margin-top:24px"></div></div></div>
+
+<style>
+.lb .sheet{width:min(1200px,100%);padding:16px;background:var(--deep);border-radius:var(--r-lg)}
+.lb .x{z-index:3;background:#fff}
+.lb .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none}
+.lb .strip::-webkit-scrollbar{display:none}
+.lb figure{margin:0;flex:0 0 100%;scroll-snap-align:center}
+.lb figure .ph{aspect-ratio:16/10;border-radius:18px}
+.lb figcaption{color:#fff;padding:12px 6px 4px;display:flex;justify-content:space-between}
+.lb .nv{display:flex;gap:8px;justify-content:center;padding-top:8px}
+.lb .nv button{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
+</style>
+<div class="modal lb" id="lb" role="dialog" aria-modal="true" aria-label="Photos"><div class="sheet"><button type="button" class="x" data-close aria-label="Close"><i data-lucide="x"></i></button><div class="strip" id="strip"></div><div class="nv"><button type="button" data-d="-1" aria-label="Previous"><i data-lucide="arrow-left"></i></button><button type="button" data-d="1" aria-label="Next"><i data-lucide="arrow-right"></i></button></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.28/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.84.0/dist/umd/lucide.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+{
+  if (location.hash === '#admin') location.replace('admin/index.html');
+  const P = VY.property, img = P.images;
+  const ROOMS = [['living', 'rm.living', 'rm.livingP'], ['kitchen', 'rm.kitchen', 'rm.kitchenP'], ['bedroom', 'rm.master', 'rm.masterP'], ['living', 'rm.bedroom', 'rm.bedroomP'], ['bathroom', 'rm.bath', 'rm.bathP'], ['night', 'rm.loggia', 'rm.loggiaP']];
+  const PHOTOS = [['living', 'rm.living'], ['bedroom', 'rm.master'], ['kitchen', 'rm.kitchen'], ['bathroom', 'rm.bath'], ['night', 'rm.loggia'], ['exterior', 'wide.h2']];
+
+  document.getElementById('hl').innerHTML = VY.highlights.map(([i, k]) => `<li><i data-lucide="${i}"></i><span data-i18n="hl.${k}"></span></li>`).join('');
+  document.getElementById('track').innerHTML = ROOMS.map(([im, t, p], i) => `<article class="room" data-cursor="Drag"><div class="ph"><img src="${img[im]}" alt="" loading="lazy"></div><span class="n">0${i + 1}</span><h3 data-i18n="${t}"></h3><p data-i18n="${p}"></p></article>`).join('');
+  document.getElementById('strip').innerHTML = PHOTOS.map(([im, t], i) => `<figure><div class="ph"><img src="${img[im]}" alt=""></div><figcaption><span data-i18n="${t}"></span><span>${i + 1} / ${PHOTOS.length}</span></figcaption></figure>`).join('');
+  function rules() {
+    const s = VY.store.state.settings;
+    document.getElementById('rules').innerHTML = [['log-in', 'rules.in', s.checkIn + '+'], ['log-out', 'rules.out', '≤ ' + s.checkOut], ['cigarette-off', 'rules.smoke', ''], ['party-popper', 'rules.party', ''], ['paw-print', 'rules.pets', ''], ['file-badge', 'rules.reg', VY.t('rules.regv')]]
+      .map(([i, k, v]) => `<div><i data-lucide="${i}"></i><b>${VY.esc(v || VY.t(k))}</b>${v ? `<small>${VY.t(k)}</small>` : ''}</div>`).join('');
+    VY.icons();
+  }
+  function amen() {
+    const L = VY.lang() === 'sk' ? 2 : 1;
+    document.getElementById('amList').innerHTML = VY.amenities.map(g => `<div><h3 style="font-size:15px;color:var(--muted);font-weight:600;margin:12px 0 6px">${VY.t('am.' + g.g)}</h3>${g.items.map(it => `<div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)"><i data-lucide="${it[0]}" style="color:var(--navy)"></i>${VY.esc(it[L])}</div>`).join('')}</div>`).join('');
+    VY.icons();
+  }
+  /* modals */
+  const openM = id => { const m = document.getElementById(id); m.classList.add('open'); VY.lenis && VY.lenis.stop(); };
+  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) { m.classList.remove('open'); VY.lenis && VY.lenis.start(); } }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(m => { m.classList.remove('open'); VY.lenis && VY.lenis.start(); }); });
+  document.getElementById('amBtn').onclick = () => { amen(); openM('amModal'); };
+  const strip = document.getElementById('strip');
+  document.querySelectorAll('[data-g]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); openM('lb'); strip.children[+el.dataset.g].scrollIntoView({ inline: 'center', block: 'nearest' }); }));
+  document.querySelector('#lb .nv').onclick = e => { const b = e.target.closest('[data-d]'); if (b) strip.scrollBy({ left: b.dataset.d * strip.clientWidth, behavior: 'smooth' }); };
+  document.querySelector('.rnav').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { const t = document.getElementById('track'); t.scrollBy({ left: b.dataset.d * (t.firstElementChild.offsetWidth + 18), behavior: 'smooth' }); } };
+  /* Keyboard arrows: lightbox when open, otherwise the rooms carousel when it is on screen */
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+    const d = e.key === 'ArrowRight' ? 1 : -1;
+    if (document.getElementById('lb').classList.contains('open')) { e.preventDefault(); strip.scrollBy({ left: d * strip.clientWidth, behavior: 'smooth' }); return; }
+    if (document.querySelector('.modal.open')) return;
+    const t = document.getElementById('track'), r = t.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < innerHeight) { e.preventDefault(); t.scrollBy({ left: d * (t.firstElementChild.offsetWidth + 18), behavior: 'smooth' }); }
+  });
+
+  /* Book your stay */
+  const res = document.getElementById('res');
+  let searched = false;
+  function result() {
+    const g = VY.draft;
+    if (!VY.store.state.ready) { res.innerHTML = ''; return; }
+    if (!g.ci || !g.co) { res.innerHTML = `<div class="sum"><div class="ph"><img src="${img.living}" alt=""></div><div><b>${VY.esc(P.name)}</b><small>${P.size} m² · ${P.bedrooms} ${VY.t('st.bedrooms')} · ${P.guests} ${VY.t('st.guests')}</small></div></div><div class="actions"><small data-i18n="res.pick">${VY.t('res.pick')}</small></div>`; return; }
+    const q = VY.store.quote(g.ci, g.co, g), free = VY.store.rangeFree(g.ci, g.co);
+    const url = `book.html?ci=${g.ci}&co=${g.co}&a=${g.adults}&c=${g.children}`;
+    res.innerHTML = `<div class="sum"><div class="ph"><img src="${img.living}" alt=""></div><div><small>${VY.t('res.nights', { n: q.nights, g: VY.guestLabel(g) })} · ${VY.fdate(g.ci)} – ${VY.fdate(g.co)}</small><div class="tot">${VY.money(q.lodging + q.cleaning)}</div><small>${VY.t('res.excl')}</small>${q.freeCancelUntil >= VY.dates.today() ? `<span class="ok"><i data-lucide="circle-check"></i>${VY.t('res.free', { d: VY.fdate(q.freeCancelUntil) })}</span>` : ''}</div></div>
+      <div class="actions"><a class="btn gold" href="${url}" ${free ? '' : 'aria-disabled="true" style="pointer-events:none;opacity:.4"'} data-cursor="Book">${VY.roll(VY.t('res.book'))}<i data-lucide="arrow-up-right"></i></a></div>`;
+    VY.icons();
+    if (searched && window.gsap) gsap.fromTo(res, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out' });
+    searched = false;
+  }
+  VY.bookingBar(document.getElementById('bbar'), () => { searched = true; result(); });
+  VY.store.subscribe(() => { result(); rules(); });
+  document.addEventListener('vy:lang', () => { result(); rules(); });
+
+  /* Page-specific motion */
+  VY.gsapPage = () => {
+    gsap.fromTo('.hero-line', { scaleY: 0 }, { scaleY: 1, duration: 1.6, ease: 'expo.inOut' });
+    gsap.to('.hero h1', { yPercent: -30, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '#wide', start: 'top top', end: 'bottom bottom', scrub: true } });
+    tl.to('#wide .frame', { width: '100%', height: '100%', borderRadius: 0, ease: 'none' }, 0).to('#wide .frame img', { scale: 1, ease: 'none' }, 0).fromTo('#wide h2', { scale: .7, opacity: 0 }, { scale: 1, opacity: 1, ease: 'none' }, 0);
+  };
+  VY.site.init('index.html');
+}
+</script>
+</body>
+</html>
