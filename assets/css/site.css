@@ -75,7 +75,7 @@ a:hover>.roll>span,button:hover>.roll>span,.roll:hover>span{transform:translateY
 .menu-open .hdr{background:transparent;box-shadow:none;backdrop-filter:none}
 .menu-open .hdr .logo,.menu-open .lang button{color:#fff}
 .menu-open .hdr .logo text{fill:#fff}
-.menu-open .hdr .logo svg g{stroke:#fff}
+.menu-open .hdr .logo svg g{fill:#fff}
 .menu-open .lang{background:rgba(255,255,255,.1)}
 .menu-open .lang button[aria-pressed=true]{background:rgba(255,255,255,.16);box-shadow:none}
 .menu-open .hdr .bk{display:none}
