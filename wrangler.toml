@@ -5,4 +5,4 @@ pages_build_output_dir = "."
 [[d1_databases]]
 binding = "DB"
 database_name = "star-of-vydrica-db"
-database_id = "REPLACE_WITH_REAL_D1_DATABASE_ID"
+database_id = "6c51c13f-a425-4076-9f7d-eea4bb80ea4e"

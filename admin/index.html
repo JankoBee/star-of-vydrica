@@ -204,9 +204,10 @@ body{background:var(--paper);font-size:15px}
 
   function list() {
     const t = D.today(), q = ui.q.toLowerCase();
-    const F = { all: 'Všetky', upcoming: 'Nadchádzajúce', pending: 'Čakajúce', confirmed: 'Potvrdené', completed: 'Ukončené', cancelled: 'Zrušené' };
+    const F = { all: 'Všetky', upcoming: 'Nadchádzajúce', pending: 'Čakajúce', confirmed: 'Potvrdené', completed: 'Ukončené', cancelled: 'Zrušené', manual: 'Admin rezervácie' };
     let bs = [...S.state.bookings].sort((a, b) => a.checkIn < b.checkIn ? 1 : -1);
     if (ui.filter === 'upcoming') bs = bs.filter(b => b.status !== 'cancelled' && b.checkOut > t).reverse();
+    else if (ui.filter === 'manual') bs = bs.filter(b => b.source === 'manual');
     else if (ui.filter !== 'all') bs = bs.filter(b => eff(b) === ui.filter);
     if (q) bs = bs.filter(b => [b.code, b.guest?.first, b.guest?.last, b.guest?.email, b.guest?.phone].join(' ').toLowerCase().includes(q));
     return `<div class="top"><h1>Rezervácie</h1><label class="srch"><i data-lucide="search"></i><input id="q" placeholder="Hľadať meno, e-mail, kód…" value="${E(ui.q)}"></label><button class="btn gold" data-new><i data-lucide="plus"></i>Nová</button></div>
@@ -262,9 +263,11 @@ body{background:var(--paper);font-size:15px}
       </div><p class="note" style="margin:10px 0 0">Podľa stripe.com/sk/pricing (december 2026). Karty mimo EHP, prémiové karty a prevod meny sú drahšie – presné sadzby vidíte v Stripe dashboarde.</p></div></div>`;
   }
 
+  const GUEST_TYPE = { adult: 'Dospelý', child: 'Dieťa', infant: 'Bábätko' };
   function settings() {
     const s = S.state.settings;
     const f = (k, l, type = 'number', step = '1', suf = '') => `<div class="fld"><label for="s_${k}">${l}${suf ? ` <span class="note">(${suf})</span>` : ''}</label><input id="s_${k}" name="${k}" type="${type}" step="${step}" value="${E(s[k])}"></div>`;
+    const seasons = (s.seasons || []).slice().sort((a, b) => a.from < b.from ? -1 : 1);
     return `<div class="top"><h1>Nastavenia</h1></div>
     <form id="sf" class="box" style="display:grid;gap:24px">
       <div><h2>Ceny</h2><div class="fg">${f('nightly', 'Cena za noc (Ne–Št)', 'number', '1', '€')}${f('weekend', 'Cena za noc (Pi–So)', 'number', '1', '€')}${f('cleaning', 'Upratovanie', 'number', '1', '€ / pobyt')}${f('cityTax', 'Miestna daň', 'number', '0.1', '€ / os. / noc')}</div><p class="note">Sadzbu miestnej dane z ubytovania si overte podľa aktuálneho VZN Bratislavy – tu je len ukážková hodnota.</p></div>
@@ -273,7 +276,31 @@ body{background:var(--paper);font-size:15px}
       <div><h2>Stripe (na odhad poplatkov)</h2><div class="fg">${f('stripePct', 'Percento', 'number', '0.1', '%')}${f('stripeFixed', 'Fixná časť', 'number', '0.01', '€')}</div></div>
       <div class="acts"><button class="btn navy" type="submit"><i data-lucide="save"></i>Uložiť nastavenia</button></div>
     </form>
+    <div class="box" style="margin-top:16px"><h2>Sezónne príplatky</h2><p class="note" style="margin-top:0">Príplatok za noc a hosťa navyše k cene vyššie, platný len vo vybranom období. Obdobia sa pre ten istý typ hosťa nesmú prekrývať – iný typ hosťa (napr. dospelý a dieťa) prekrývať môžu.</p>
+      ${seasons.length ? seasons.map(se => `<div class="ev" style="cursor:default"><div class="w"><b>${GUEST_TYPE[se.guestType] || se.guestType} · +${money(se.price)} / noc</b><small>${fd(se.from, { day: 'numeric', month: 'short', year: 'numeric' })} – ${fd(se.to, { day: 'numeric', month: 'short', year: 'numeric' })}</small></div><button class="btn ghost sm" type="button" data-delseason="${E(se.id)}"><i data-lucide="trash-2"></i></button></div>`).join('') : '<p class="empty">Žiadne sezónne obdobia.</p>'}
+      <button class="btn ghost" type="button" id="addSeason" style="margin-top:12px"><i data-lucide="plus"></i>Pridať obdobie</button>
+    </div>
     <div class="box" style="margin-top:16px"><h2>Dáta</h2><p style="margin-top:0">Režim: <b>${S.state.mode === 'db' ? 'zdieľaná databáza artefaktu – rezervácie vidíte na všetkých zariadeniach' : S.state.mode === 'cf' ? 'Cloudflare D1 – rezervácie vidíte na všetkých zariadeniach' : 'lokálne demo dáta v tomto prehliadači'}</b>.</p>${S.state.mode === 'local' ? '<button class="btn ghost" id="reset"><i data-lucide="rotate-ccw"></i>Obnoviť demo dáta</button>' : S.state.mode === 'cf' ? '<p class="note">Prístup je zatiaľ chránený jedným zdieľaným kľúčom (ADMIN_API_KEY), nie osobným prihlásením – pozri DEPLOY.md.</p><button class="btn ghost" id="forgetKey"><i data-lucide="key-round"></i>Zabudnúť admin kľúč</button>' : '<p class="note">Na Cloudflare tieto dáta prejdú do D1 databázy, prístup chránený prihlásením.</p>'}</div>`;
+  }
+  function addSeasonModal() {
+    modal(`<h2 class="h m" style="margin-bottom:16px"><b>Pridať sezónne obdobie</b></h2>
+      <div class="frm">
+        <div class="fld"><label for="se_from">Od</label><input id="se_from" type="date"></div>
+        <div class="fld"><label for="se_to">Do</label><input id="se_to" type="date"></div>
+        <div class="fld"><label for="se_type">Typ hosťa</label><select id="se_type"><option value="adult">Dospelý</option><option value="child">Dieťa</option><option value="infant">Bábätko</option></select></div>
+        <div class="fld"><label for="se_price">Príplatok za noc</label><input id="se_price" type="number" step="0.5" min="0" value="10"></div>
+      </div>
+      <p class="note" style="margin-top:10px">Rovnako ako pri rezerváciách – posledná noc obdobia je deň pred dátumom "Do".</p>
+      <p class="note err" id="seErr" style="display:none"></p>
+      <div class="acts" style="margin-top:16px"><button class="btn ghost" type="button" data-closem>Zrušiť</button><button class="btn navy" type="button" id="seSave"><i data-lucide="plus"></i>Pridať</button></div>`);
+    $('seSave').onclick = async () => {
+      const from = $('se_from').value, to = $('se_to').value, guestType = $('se_type').value, price = +$('se_price').value;
+      const err = $('seErr'); err.style.display = 'none';
+      if (!from || !to || to <= from) { err.textContent = 'Zadajte platný rozsah – "Do" musí byť po "Od".'; err.style.display = 'block'; return; }
+      if (!(price >= 0)) { err.textContent = 'Zadajte platný príplatok.'; err.style.display = 'block'; return; }
+      try { await S.addSeason({ from, to, guestType, price }); closeModal(); toast('Sezónne obdobie pridané'); }
+      catch (e) { err.textContent = e.message === 'overlap' || e.message === 'season_overlap' ? 'Toto obdobie sa pre daný typ hosťa prekrýva s existujúcim.' : 'Chyba: ' + e.message; err.style.display = 'block'; }
+    };
   }
 
   /* ---------- drawer ---------- */
@@ -384,6 +411,8 @@ body{background:var(--paper);font-size:15px}
     const cp = t.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); toast('E-mail skopírovaný'); } catch (er) { toast(cp.dataset.copy); } return; }
     if (t.closest('#reset')) { S.resetLocal(); toast('Demo dáta obnovené'); }
     if (t.closest('#forgetKey')) { S.forgetAdminKey(); }
+    if (t.closest('#addSeason')) { addSeasonModal(); return; }
+    const delSeason = t.closest('[data-delseason]'); if (delSeason) { await S.removeSeason(delSeason.dataset.delseason); toast('Sezónne obdobie odstránené'); return; }
   });
   document.addEventListener('input', e => { if (e.target.id === 'q') { ui.q = e.target.value; render(); } });
   document.addEventListener('submit', async e => {

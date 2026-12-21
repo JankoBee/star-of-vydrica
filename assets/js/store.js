@@ -36,11 +36,25 @@
     for (const b of st.blocks) if (ci < b.to && co > b.from) return false;
     return true;
   }
+  /* Seasonal per-guest-type surcharge, added on top of the base nightly/weekend
+     price for configured date ranges (s.settings.seasons) – see addSeason below. */
+  function seasonRate(seasons, guestType, k) {
+    const found = (seasons || []).find(s => s.guestType === guestType && k >= s.from && k < s.to);
+    return found ? found.price : 0;
+  }
+  function seasonsOverlap(seasons, guestType, from, to, ignoreId) {
+    return (seasons || []).some(s => s.id !== ignoreId && s.guestType === guestType && from < s.to && to > s.from);
+  }
   function quote(ci, co, guests) {
     const s = st.settings, nights = [];
-    for (let k = ci; k < co; k = D.add(k, 1)) { const dow = D.parse(k).getDay(); nights.push({ date: k, price: (dow === 5 || dow === 6) ? s.weekend : s.nightly }); }
+    const adults = Math.max(0, (guests && guests.adults) || 0), children = Math.max(0, (guests && guests.children) || 0), infants = Math.max(0, (guests && guests.infants) || 0);
+    for (let k = ci; k < co; k = D.add(k, 1)) {
+      const dow = D.parse(k).getDay(), base = (dow === 5 || dow === 6) ? s.weekend : s.nightly;
+      const surcharge = adults * seasonRate(s.seasons, 'adult', k) + children * seasonRate(s.seasons, 'child', k) + infants * seasonRate(s.seasons, 'infant', k);
+      nights.push({ date: k, price: base + surcharge });
+    }
     const n = nights.length, lodging = nights.reduce((a, x) => a + x.price, 0);
-    const taxed = Math.max(0, (guests && guests.adults) || 0) + Math.max(0, (guests && guests.children) || 0);
+    const taxed = adults + children;
     const tax = +(s.cityTax * taxed * n).toFixed(2);
     const total = +(lodging + s.cleaning + tax).toFixed(2);
     return { nights: n, perNight: nights, lodging, cleaning: s.cleaning, tax, total, freeCancelUntil: D.add(ci, -s.freeCancelDays) };
@@ -181,6 +195,16 @@
       if (st.mode === 'db') await db.doc('settings/main').set(next);
       else if (st.mode === 'cf') { st.settings = await cfJson(await apiAdmin('/api/admin/settings', { method: 'PUT', body: JSON.stringify(s) })); emit(); }
       else { st.settings = next; saveLocal(); emit(); }
+    },
+    /* Seasonal per-guest-type price surcharges (admin). A period is never saved if
+       it overlaps another one for the same guestType ('adult' | 'child' | 'infant'). */
+    async addSeason({ from, to, guestType, price }) {
+      const seasons = st.settings.seasons || [];
+      if (seasonsOverlap(seasons, guestType, from, to)) throw new Error('overlap');
+      await this.saveSettings({ seasons: seasons.concat([{ id: uid(), from, to, guestType, price }]) });
+    },
+    async removeSeason(id) {
+      await this.saveSettings({ seasons: (st.settings.seasons || []).filter(s => s.id !== id) });
     },
     resetLocal() { try { localStorage.removeItem(LS); } catch (e) { } loadLocal(); emit(); },
     forgetAdminKey() { clearAdminKey(); location.reload(); }
