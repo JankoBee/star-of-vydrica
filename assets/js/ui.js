@@ -1,8 +1,8 @@
 /* Shared UI: i18n, formatting, date picker with booked nights, guests, booking bar */
 (function () {
   const VY = window.VY, D = VY.dates;
-  let lang = 'en';
-  try { lang = localStorage.getItem('vy:lang') || 'en'; } catch (e) { }
+  let lang = 'sk';
+  try { lang = localStorage.getItem('vy:lang') || 'sk'; } catch (e) { }
   if (window.VY_FORCE_LANG) lang = window.VY_FORCE_LANG;
   VY.lang = () => lang;
   VY.setLang = l => { lang = l; try { localStorage.setItem('vy:lang', l); } catch (e) { } document.documentElement.lang = l; VY.applyI18n(); document.dispatchEvent(new CustomEvent('vy:lang')); };

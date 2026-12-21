@@ -87,6 +87,7 @@ body{background:var(--paper)}
       </div>
       <div class="card dim" id="s2">
         <h2><span class="n">2</span><span data-i18n="b.s2">Your details</span></h2>
+        <p class="note err" id="s2msg" style="display:none"></p>
         <form class="frm" id="frm" novalidate hidden>
           <div class="fld"><label for="f1" data-i18n="b.first">First name</label><input id="f1" name="first" autocomplete="given-name" required><span class="err" data-i18n="b.req">Required</span></div>
           <div class="fld"><label for="f2" data-i18n="b.last">Last name</label><input id="f2" name="last" autocomplete="family-name" required><span class="err" data-i18n="b.req">Required</span></div>
@@ -103,8 +104,9 @@ body{background:var(--paper)}
         <h2><span class="n">3</span><span data-i18n="b.s3">Payment</span></h2>
         <div id="payBox" hidden>
           <div class="pay"><i data-lucide="credit-card"></i><div><b data-i18n="b.payCard">Card, Apple Pay or Google Pay</b><div class="note" data-i18n="b.payVia">Secure payment via Stripe Checkout</div></div><div class="lg"><span>VISA</span><span>MC</span><span>Pay</span></div></div>
-          <p class="note" style="margin:14px 2px" data-i18n="b.payNote">You'll be taken to Stripe's payment page. We never see your card details. In this demo the payment step is simulated – no card is charged.</p>
+          <p class="note" style="margin:14px 2px" id="payNote" data-i18n="b.payNote">You'll be taken to Stripe's payment page. We never see your card details. In this demo the payment step is simulated – no card is charged.</p>
           <div class="nextrow"><button type="button" class="btn ghost" data-back="2"><i data-lucide="arrow-left"></i><span data-i18n="b.back">Back</span></button><button type="button" class="btn gold" id="payBtn" data-cursor="Pay"><i data-lucide="lock"></i><span id="payLbl">Pay</span></button></div>
+          <p class="note err" id="payErr" style="display:none;margin-top:12px"></p>
         </div>
       </div>
     </div>
@@ -141,13 +143,17 @@ body{background:var(--paper)}
     'b.first': 'First name', 'b.last': 'Last name', 'b.phone': 'Phone', 'b.country': 'Country', 'b.eta': 'Estimated arrival', 'b.note': 'Message for the host (optional)',
     'b.req': 'Required', 'b.reqMail': 'Enter a valid e-mail', 'b.terms': 'I agree to the house rules, cancellation policy and processing of my data for this booking.',
     'b.payCard': 'Card, Apple Pay or Google Pay', 'b.payVia': 'Secure payment via Stripe Checkout', 'b.payNote': "You'll be taken to Stripe's payment page. We never see your card details. In this demo the payment step is simulated – no card is charged.",
+    'b.payNoteLive': "You'll be taken to Stripe's secure payment page. We never see your card details.",
     'b.pay': 'Pay {x}', 'b.simTitle': "Simulated Stripe Checkout. In production this is Stripe's hosted page (Checkout Session) – the result comes back via webhook.",
     'b.simOk': 'Simulate successful payment', 'b.simFail': 'Simulate declined card', 'b.declined': 'Card declined – try again or use another card.',
     'b.sumNights': '{n} × {p}', 'b.clean': 'Cleaning', 'b.tax': 'City tax', 'b.total': 'Total', 'b.noFees': 'No platform fees – you book with the owner',
     'b.freeC': 'Free cancellation until {d}', 'b.nonref': 'Non-refundable – arrival is within {n} days', 'b.edit': 'Edit', 'b.dates': 'Dates', 'b.who': 'Guests',
     'b.pickDates': 'Choose arrival and departure to continue.', 'b.taken': 'Sorry, these dates were just booked. Please pick other dates.',
     'b.okT': 'Booking confirmed', 'b.pendT': 'Booking request received', 'b.okP': 'Thank you, {name}. Your stay {d} is booked. Check-in details are sent 48 hours before arrival.', 'b.pendP': 'Thank you, {name}. The host will confirm your stay {d} shortly.',
-    'b.demo': 'Demo – no e-mails are sent yet.', 'b.home': 'Back to the apartment', 'b.another': 'New booking', 'b.empty': 'Your stay will appear here.'
+    'b.demo': 'Demo – no e-mails are sent yet.', 'b.home': 'Back to the apartment', 'b.another': 'New booking', 'b.empty': 'Your stay will appear here.',
+    'b.verifying': "Confirming your payment with Stripe – this takes a few seconds.", 'b.verifyFail': 'We could not confirm your payment automatically. Please contact us with code {code}.',
+    'b.cancelled': 'Payment was cancelled – you have not been charged. You can try again below.',
+    'b.payErrGeneric': 'Something went wrong starting the payment. Please try again or contact us.'
   });
   Object.assign(VY.i18n.sk, {
     'b.lead': 'Vyberte termín, počet hostí a zaplaťte bezpečne online. Obsadené noci sú v kalendári prečiarknuté.',
@@ -155,13 +161,17 @@ body{background:var(--paper)}
     'b.first': 'Meno', 'b.last': 'Priezvisko', 'b.phone': 'Telefón', 'b.country': 'Krajina', 'b.eta': 'Predpokladaný príchod', 'b.note': 'Správa pre hostiteľa (nepovinné)',
     'b.req': 'Povinné pole', 'b.reqMail': 'Zadajte platný e-mail', 'b.terms': 'Súhlasím s domovým poriadkom, storno podmienkami a spracovaním údajov pre túto rezerváciu.',
     'b.payCard': 'Karta, Apple Pay alebo Google Pay', 'b.payVia': 'Bezpečná platba cez Stripe Checkout', 'b.payNote': 'Presmerujeme vás na platobnú stránku Stripe. Údaje o karte nikdy nevidíme. V tejto ukážke je platba simulovaná – nič sa nestrhne.',
+    'b.payNoteLive': 'Presmerujeme vás na zabezpečenú platobnú stránku Stripe. Údaje o karte nikdy nevidíme.',
     'b.pay': 'Zaplatiť {x}', 'b.simTitle': 'Simulovaný Stripe Checkout. V ostrej verzii je to hostovaná stránka Stripe (Checkout Session) – výsledok príde cez webhook.',
     'b.simOk': 'Simulovať úspešnú platbu', 'b.simFail': 'Simulovať zamietnutú kartu', 'b.declined': 'Karta bola zamietnutá – skúste znova alebo inú kartu.',
     'b.sumNights': '{n} × {p}', 'b.clean': 'Upratovanie', 'b.tax': 'Miestna daň', 'b.total': 'Spolu', 'b.noFees': 'Bez poplatkov platforiem – rezervujete u majiteľa',
     'b.freeC': 'Bezplatné zrušenie do {d}', 'b.nonref': 'Nevratné – príchod je do {n} dní', 'b.edit': 'Upraviť', 'b.dates': 'Termín', 'b.who': 'Hostia',
     'b.pickDates': 'Vyberte príchod a odchod a pokračujte.', 'b.taken': 'Tento termín sa práve obsadil. Vyberte, prosím, iný.',
     'b.okT': 'Rezervácia potvrdená', 'b.pendT': 'Žiadosť o rezerváciu prijatá', 'b.okP': 'Ďakujeme, {name}. Pobyt {d} je rezervovaný. Pokyny k check-inu posielame 48 hodín pred príchodom.', 'b.pendP': 'Ďakujeme, {name}. Hostiteľ váš pobyt {d} čoskoro potvrdí.',
-    'b.demo': 'Ukážka – e-maily sa zatiaľ neodosielajú.', 'b.home': 'Späť na apartmán', 'b.another': 'Nová rezervácia', 'b.empty': 'Tu sa zobrazí váš pobyt.'
+    'b.demo': 'Ukážka – e-maily sa zatiaľ neodosielajú.', 'b.home': 'Späť na apartmán', 'b.another': 'Nová rezervácia', 'b.empty': 'Tu sa zobrazí váš pobyt.',
+    'b.verifying': 'Overujeme vašu platbu cez Stripe – chvíľku strpenia.', 'b.verifyFail': 'Platbu sa nepodarilo automaticky overiť. Kontaktujte nás s kódom {code}.',
+    'b.cancelled': 'Platba bola zrušená – nič sa nestrhlo. Môžete to skúsiť znova nižšie.',
+    'b.payErrGeneric': 'Nepodarilo sa spustiť platbu. Skúste to znova alebo nás kontaktujte.'
   });
 
   const g = VY.draft, img = VY.property.images;
@@ -176,6 +186,7 @@ body{background:var(--paper)}
     $('frm').hidden = step !== 2; $('payBox').hidden = step !== 3;
     $('s1b').style.display = step === 1 ? '' : 'none';
     $('to2').style.display = step === 1 ? '' : 'none'; $('s1msg').style.display = step === 1 ? '' : 'none';
+    if (step === 3) { const n = $('payNote'); n.dataset.i18n = VY.store.state.mode === 'cf' ? 'b.payNoteLive' : 'b.payNote'; VY.applyI18n(n.parentElement); }
   }
   function go(n) { step = n; steps(); summary(); const t = $('s' + Math.min(n, 3)); if (t) (VY.lenis ? VY.lenis.scrollTo(t, { offset: -110 }) : t.scrollIntoView({ behavior: 'smooth' })); }
 
@@ -219,7 +230,24 @@ body{background:var(--paper)}
   });
 
   const modal = $('stripe');
-  $('payBtn').onclick = () => { if (!VY.store.rangeFree(g.ci, g.co)) { alertTaken(); return; } $('simErr').style.display = 'none'; modal.classList.add('open'); };
+  $('payBtn').onclick = async () => {
+    if (!VY.store.rangeFree(g.ci, g.co)) { alertTaken(); return; }
+    if (VY.store.state.mode === 'cf') {
+      const btn = $('payBtn'); btn.disabled = true; $('payErr').style.display = 'none';
+      try {
+        const { url } = await VY.store.startCheckout({ checkIn: g.ci, checkOut: g.co, adults: g.adults, children: g.children, infants: g.infants, guest, lang: VY.lang() });
+        location.href = url; return;
+      } catch (e) {
+        btn.disabled = false;
+        if (e.message === 'taken') { alertTaken(); return; }
+        const known = ['min_nights', 'max_guests', 'missing_guest', 'bad_dates'].includes(e.message);
+        $('payErr').textContent = known ? VY.t('b.pickDates') : VY.t('b.payErrGeneric');
+        $('payErr').style.display = 'block';
+      }
+      return;
+    }
+    $('simErr').style.display = 'none'; modal.classList.add('open');
+  };
   modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
   $('simFail').onclick = () => { $('simErr').textContent = VY.t('b.declined'); $('simErr').style.display = 'block'; };
   function alertTaken() { go(1); $('s1msg').textContent = VY.t('b.taken'); $('s1msg').style.color = '#b4441c'; }
@@ -243,10 +271,42 @@ body{background:var(--paper)}
     VY.lenis ? VY.lenis.scrollTo(0) : scrollTo(0, 0);
   }
 
+  function doneFromStatus(b) {
+    step = 4; steps();
+    const ok = b.status === 'confirmed' && b.paymentStatus === 'paid', d = VY.fdate(b.checkIn) + ' – ' + VY.fdate(b.checkOut);
+    $('flow').innerHTML = `<div class="card done"><div class="ic"><i data-lucide="check"></i></div><h2 class="h m" style="justify-content:center;margin:0"><b>${VY.t(ok ? 'b.okT' : 'b.pendT')}</b></h2><div class="code">${VY.esc(b.code)}</div><p style="max-width:460px;margin:0 auto 6px">${VY.esc(VY.t(ok ? 'b.okP' : 'b.pendP', { name: b.firstName, d }))}</p><div class="nextrow" style="justify-content:center"><a class="btn ghost" href="index.html">${VY.t('b.home')}</a><a class="btn navy" href="book.html" id="again">${VY.t('b.another')}</a></div></div>`;
+    VY.icons(); g.ci = g.co = null; VY.saveDraft(); history.replaceState(null, '', location.pathname);
+    window.gsap && gsap.fromTo('.done .ic', { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: 1, ease: 'elastic.out(1,.6)' });
+    VY.lenis ? VY.lenis.scrollTo(0) : scrollTo(0, 0);
+  }
+  async function pollBookingStatus(code, tries) {
+    for (let i = 0; i < tries; i++) {
+      try { const r = await fetch('/api/booking-status?code=' + encodeURIComponent(code)); if (r.ok) { const b = await r.json(); if (b.paymentStatus === 'paid') return b; } } catch (e) { }
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    try { const r = await fetch('/api/booking-status?code=' + encodeURIComponent(code)); if (r.ok) return await r.json(); } catch (e) { }
+    return null;
+  }
+
   VY.store.subscribe(summary);
   document.addEventListener('vy:lang', () => { steps(); summary(); });
   steps(); summary();
   VY.site.init('book.html');
+
+  (async () => {
+    const p = new URLSearchParams(location.search);
+    const payCode = p.get('code');
+    if (p.get('success') && payCode) {
+      step = 4; steps();
+      $('flow').innerHTML = `<div class="card done"><p class="note">${VY.t('b.verifying')}</p></div>`;
+      const b = await pollBookingStatus(payCode, 8);
+      if (b) doneFromStatus(b);
+      else { $('flow').innerHTML = `<div class="card done"><p>${VY.esc(VY.t('b.verifyFail', { code: payCode }))}</p></div>`; history.replaceState(null, '', location.pathname); }
+    } else if (p.get('cancelled')) {
+      history.replaceState(null, '', location.pathname);
+      go(2); $('s2msg').textContent = VY.t('b.cancelled'); $('s2msg').style.display = 'block';
+    }
+  })();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

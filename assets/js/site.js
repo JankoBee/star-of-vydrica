@@ -23,7 +23,7 @@
       <a class="logo" href="index.html" aria-label="Home">${VY.logo()}</a>
       <div class="hdr-r">
         <a class="btn gold bk" href="book.html" data-cursor="Book"><i data-lucide="calendar-days"></i><span class="t">${VY.roll(VY.t('nav.book'), 'nav.book')}</span></a>
-        <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="sk">SK</button></div>
+        <div class="lang" role="group" aria-label="Language"><button type="button" data-l="sk">SK</button><button type="button" data-l="en">EN</button></div>
         <button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
       </div></header>
       <div class="menu" id="menu" aria-hidden="true">

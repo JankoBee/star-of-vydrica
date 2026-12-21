@@ -1,8 +1,9 @@
-/* Data layer. One interface, two backends:
+/* Data layer. One interface, three backends:
    - "db": the artifact's shared database (bookings visible across devices)
-   - "local": this browser only (fallback / offline demo)
-   On Cloudflare this file is the only one to swap: Worker + D1 for bookings,
-   Stripe Checkout Session + webhook for payments. */
+   - "cf": Cloudflare Pages Functions + D1 (assets/js/store.js talks to /api/*),
+           Stripe Checkout Session + webhook for payments (see /functions)
+   - "local": this browser only (fallback / offline demo, no backend reachable)
+   init() tries "db", then "cf", then falls back to "local". */
 (function () {
   const VY = window.VY;
   const LS = 'vy:data:v1';
@@ -77,6 +78,39 @@
   }
   function saveLocal(d) { try { localStorage.setItem(LS, JSON.stringify(d || { bookings: st.bookings, blocks: st.blocks, settings: st.settings })); } catch (e) { } }
 
+  /* ---------- cf backend (Cloudflare Pages Functions + D1) ---------- */
+  const ADMIN_KEY_LS = 'vy:adminKey';
+  function getAdminKey() {
+    let k = null; try { k = localStorage.getItem(ADMIN_KEY_LS); } catch (e) { }
+    if (!k) { try { k = window.prompt('Admin key:') || null; } catch (e) { k = null; } if (k) try { localStorage.setItem(ADMIN_KEY_LS, k); } catch (e) { } }
+    return k;
+  }
+  function clearAdminKey() { try { localStorage.removeItem(ADMIN_KEY_LS); } catch (e) { } }
+  function apiAdmin(url, opts = {}) {
+    const key = getAdminKey();
+    return fetch(url, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}), Authorization: 'Bearer ' + (key || '') } });
+  }
+  async function tryCf() {
+    try {
+      if (window.VY_ADMIN) {
+        if (!getAdminKey()) return false;
+        const r1 = await apiAdmin('/api/admin/bookings');
+        if (r1.status === 401) { clearAdminKey(); return false; }
+        if (!r1.ok) return false;
+        st.bookings = (await r1.json()).bookings;
+        const r2 = await apiAdmin('/api/admin/blocks'); st.blocks = r2.ok ? (await r2.json()).blocks : [];
+        const r3 = await apiAdmin('/api/admin/settings'); st.settings = r3.ok ? { ...VY.defaults, ...(await r3.json()) } : { ...VY.defaults };
+      } else {
+        const r = await fetch('/api/availability');
+        if (!r.ok) return false;
+        const data = await r.json();
+        st.bookings = data.bookings; st.blocks = data.blocks; st.settings = { ...VY.defaults, ...data.settings };
+      }
+      st.mode = 'cf'; st.ready = true; emit(); return true;
+    } catch (e) { return false; }
+  }
+  async function cfJson(res) { const d = await res.json().catch(() => ({})); if (!res.ok) throw new Error(d.error || 'error'); return d; }
+
   /* ---------- db backend ---------- */
   function startDb() {
     const docs = s => s.docs.filter(x => x.exists).map(x => ({ ...x.data(), id: x.id }));
@@ -104,27 +138,51 @@
       try { if (window.claude && window.claude.use) db = await Promise.race([window.claude.use('db'), fallback]); } catch (e) { db = null; }
       clearTimeout(timer);
       if (db) { st.mode = 'db'; startDb(); setTimeout(() => { if (!st.ready) { st.ready = true; emit(); } }, 8000); }
+      else if (await tryCf()) { /* mode set inside tryCf() before it emits */ }
       else { st.mode = 'local'; loadLocal(); st.ready = true; emit(); }
     },
+    /* Web bookings on Cloudflare go through a real Stripe Checkout Session instead
+       (see startCheckout below) – createBooking stays for the "local"/"db" demo
+       flow and for admin's manual-booking form (source 'manual'). */
     async createBooking(data) {
       if (!rangeFree(data.checkIn, data.checkOut)) throw new Error('taken');
       const b = { id: uid(), code: code(), createdAt: new Date().toISOString(), source: 'web', infants: 0, ...data };
       b.price = b.price || quote(b.checkIn, b.checkOut, b);
       b.history = [{ at: b.createdAt, what: 'created' }].concat(b.history || []);
+      if (st.mode === 'cf') { const saved = await cfJson(await apiAdmin('/api/admin/bookings', { method: 'POST', body: JSON.stringify(b) })); st.bookings.push(saved); emit(); return saved; }
       await write('bookings', b); return b;
     },
     async updateBooking(id, patch, what) {
       const cur = st.bookings.find(b => b.id === id); if (!cur) throw new Error('missing');
+      if (st.mode === 'cf') {
+        const saved = await cfJson(await apiAdmin('/api/admin/bookings/' + id, { method: 'PATCH', body: JSON.stringify({ ...patch, what }) }));
+        const i = st.bookings.findIndex(b => b.id === id); st.bookings[i] = saved; emit(); return saved;
+      }
       const next = { ...JSON.parse(JSON.stringify(cur)), ...patch };
       if (what) next.history = (cur.history || []).concat([{ at: new Date().toISOString(), what }]);
       await write('bookings', next); return next;
     },
-    async addBlock(from, to, note) { await write('blocks', { id: uid(), from, to, note: note || '' }); },
-    async removeBlock(id) { await remove('blocks', id); },
+    async addBlock(from, to, note) {
+      if (st.mode === 'cf') { const saved = await cfJson(await apiAdmin('/api/admin/blocks', { method: 'POST', body: JSON.stringify({ from, to, note: note || '' }) })); st.blocks.push(saved); emit(); return; }
+      await write('blocks', { id: uid(), from, to, note: note || '' });
+    },
+    async removeBlock(id) {
+      if (st.mode === 'cf') { await apiAdmin('/api/admin/blocks/' + id, { method: 'DELETE' }); st.blocks = st.blocks.filter(b => b.id !== id); emit(); return; }
+      await remove('blocks', id);
+    },
+    /* Public: redirects the browser to a real Stripe Checkout Session. The booking
+       itself is only written once the webhook confirms payment (functions/api/webhook.js). */
+    async startCheckout(data) {
+      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      return cfJson(res);
+    },
     async saveSettings(s) {
       const next = { ...st.settings, ...s };
-      if (st.mode === 'db') await db.doc('settings/main').set(next); else { st.settings = next; saveLocal(); emit(); }
+      if (st.mode === 'db') await db.doc('settings/main').set(next);
+      else if (st.mode === 'cf') { st.settings = await cfJson(await apiAdmin('/api/admin/settings', { method: 'PUT', body: JSON.stringify(s) })); emit(); }
+      else { st.settings = next; saveLocal(); emit(); }
     },
-    resetLocal() { try { localStorage.removeItem(LS); } catch (e) { } loadLocal(); emit(); }
+    resetLocal() { try { localStorage.removeItem(LS); } catch (e) { } loadLocal(); emit(); },
+    forgetAdminKey() { clearAdminKey(); location.reload(); }
   };
 })();

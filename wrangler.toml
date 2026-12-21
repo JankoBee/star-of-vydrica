@@ -1,0 +1,8 @@
+name = "star-of-vydrica"
+compatibility_date = "2024-11-01"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "star-of-vydrica-db"
+database_id = "REPLACE_WITH_REAL_D1_DATABASE_ID"

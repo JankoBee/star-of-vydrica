@@ -1,0 +1,14 @@
+{
+  "name": "star-of-vydrica",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "wrangler pages dev . --d1=DB",
+    "d1:migrate:local": "wrangler d1 execute star-of-vydrica-db --local --file=./migrations/0001_init.sql",
+    "d1:migrate:remote": "wrangler d1 execute star-of-vydrica-db --remote --file=./migrations/0001_init.sql",
+    "deploy": "wrangler pages deploy ."
+  },
+  "devDependencies": {
+    "wrangler": "^4.17.0"
+  }
+}

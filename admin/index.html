@@ -139,6 +139,7 @@ body{background:var(--paper);font-size:15px}
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.84.0/dist/umd/lucide.min.js"></script>
 <script src="../assets/js/config.js"></script>
+<script>window.VY_ADMIN = true;</script>
 <script src="../assets/js/store.js"></script>
 <script src="../assets/js/ui.js"></script>
 <script src="../assets/js/site.js"></script>
@@ -167,8 +168,8 @@ body{background:var(--paper);font-size:15px}
   function nav() {
     const pend = S.state.bookings.filter(b => b.status === 'pending').length;
     $('nav').innerHTML = VIEWS.map(([k, i, t]) => `<a href="#${k}" ${ui.view === k ? 'aria-current="page"' : ''}><i data-lucide="${i}"></i><span class="t">${t}</span>${k === 'rezervacie' && pend ? `<span class="cnt">${pend}</span>` : ''}</a>`).join('');
-    const m = $('mode'); m.classList.toggle('local', S.state.mode !== 'db');
-    m.lastElementChild.textContent = S.state.mode === 'db' ? 'Zdieľaná databáza (live)' : S.state.mode === 'local' ? 'Lokálne demo dáta' : 'Načítavam…';
+    const m = $('mode'); m.classList.toggle('local', S.state.mode === 'local');
+    m.lastElementChild.textContent = S.state.mode === 'db' ? 'Zdieľaná databáza (live)' : S.state.mode === 'cf' ? 'Cloudflare D1 (live)' : S.state.mode === 'local' ? 'Lokálne demo dáta' : 'Načítavam…';
   }
 
   /* ---------- views ---------- */
@@ -272,7 +273,7 @@ body{background:var(--paper);font-size:15px}
       <div><h2>Stripe (na odhad poplatkov)</h2><div class="fg">${f('stripePct', 'Percento', 'number', '0.1', '%')}${f('stripeFixed', 'Fixná časť', 'number', '0.01', '€')}</div></div>
       <div class="acts"><button class="btn navy" type="submit"><i data-lucide="save"></i>Uložiť nastavenia</button></div>
     </form>
-    <div class="box" style="margin-top:16px"><h2>Dáta</h2><p style="margin-top:0">Režim: <b>${S.state.mode === 'db' ? 'zdieľaná databáza artefaktu – rezervácie vidíte na všetkých zariadeniach' : 'lokálne demo dáta v tomto prehliadači'}</b>.</p>${S.state.mode === 'local' ? '<button class="btn ghost" id="reset"><i data-lucide="rotate-ccw"></i>Obnoviť demo dáta</button>' : '<p class="note">Na Cloudflare tieto dáta prejdú do D1 databázy, prístup chránený prihlásením.</p>'}</div>`;
+    <div class="box" style="margin-top:16px"><h2>Dáta</h2><p style="margin-top:0">Režim: <b>${S.state.mode === 'db' ? 'zdieľaná databáza artefaktu – rezervácie vidíte na všetkých zariadeniach' : S.state.mode === 'cf' ? 'Cloudflare D1 – rezervácie vidíte na všetkých zariadeniach' : 'lokálne demo dáta v tomto prehliadači'}</b>.</p>${S.state.mode === 'local' ? '<button class="btn ghost" id="reset"><i data-lucide="rotate-ccw"></i>Obnoviť demo dáta</button>' : S.state.mode === 'cf' ? '<p class="note">Prístup je zatiaľ chránený jedným zdieľaným kľúčom (ADMIN_API_KEY), nie osobným prihlásením – pozri DEPLOY.md.</p><button class="btn ghost" id="forgetKey"><i data-lucide="key-round"></i>Zabudnúť admin kľúč</button>' : '<p class="note">Na Cloudflare tieto dáta prejdú do D1 databázy, prístup chránený prihlásením.</p>'}</div>`;
   }
 
   /* ---------- drawer ---------- */
@@ -382,6 +383,7 @@ body{background:var(--paper);font-size:15px}
     }
     const cp = t.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); toast('E-mail skopírovaný'); } catch (er) { toast(cp.dataset.copy); } return; }
     if (t.closest('#reset')) { S.resetLocal(); toast('Demo dáta obnovené'); }
+    if (t.closest('#forgetKey')) { S.forgetAdminKey(); }
   });
   document.addEventListener('input', e => { if (e.target.id === 'q') { ui.q = e.target.value; render(); } });
   document.addEventListener('submit', async e => {
